@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b66">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Liberty Notes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Liberty HVAC – Service Notes</title>
+<meta name="claude:search" content="A phone-first service notes app for HVAC technicians. Technicians type or dictate updates during a service call like text messages, add photos and receipts, then close the visit to get customer, internal and billing notes ready to copy. An office view combines technician files into a printable daily report.">
+<style>
+:root{--blue:#0b3b66;--blue2:#145a96;--red:#b3261e;--amber:#9a5b00;--green:#1e6b35;--bg:#f3f5f8;--card:#fff;--line:#d9dee5;--ink:#14202b;--mute:#5b6773;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header.bar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header.bar h1{font-size:17px;margin:0;flex:1;line-height:1.2}
+header.bar small{display:block;font-weight:400;opacity:.85;font-size:13px}
+.hbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:9px 12px;font-weight:600;font-size:15px}
+.hbtn.close{background:#fff;color:var(--blue)}
+main{flex:1;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.big{display:block;width:100%;border:0;border-radius:var(--r);padding:16px;font-size:18px;font-weight:700;background:var(--blue);color:#fff}
+.big.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.big.green{background:var(--green)}
+.row{display:flex;gap:8px;align-items:center}
+label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input.t,textarea.t,select.t{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:17px}
+textarea.t{resize:vertical}
+.muted{color:var(--mute);font-size:14px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e8edf3;color:var(--blue)}
+.chip.open{background:#fff3d6;color:var(--amber)}.chip.closed{background:#e3f3e7;color:var(--green)}.chip.inc{background:#fde4e2;color:var(--red)}
+.list .it{display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line)}
+.list .it:first-child{border-top:0}
+.list .it b{display:block}
+.list .it .grow{flex:1;min-width:0}
+.list .it .grow span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkbtn{background:none;border:0;color:var(--blue2);font-weight:600;padding:8px 0}
+/* visit feed */
+.feed{padding:12px 12px 8px;flex:1}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;margin:0 0 10px;max-width:92%}
+.msg .meta{font-size:12px;color:var(--mute);margin-bottom:3px}
+.msg.del{opacity:.45;text-decoration:line-through}
+.msg img{max-width:100%;max-height:220px;border-radius:10px;display:block;margin-top:4px}
+.kinds{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.kinds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+.kinds button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.quick{display:flex;gap:8px;padding:0 12px 8px;overflow-x:auto}
+.quick button{flex:none;border:1px solid var(--blue2);color:var(--blue2);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600}
+.composer{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px;align-items:flex-end}
+.composer textarea{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 14px;font-size:17px;max-height:160px;resize:none;min-height:44px}
+.cbtn{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#e8edf3;font-size:21px;display:flex;align-items:center;justify-content:center}
+.cbtn.send{background:var(--blue);color:#fff}
+.cbtn.rec{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:50;max-width:90%}
+.sheet{position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q .lbl{font-weight:700}
+.q .help{font-size:13px;color:var(--mute);margin:3px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:15px;text-align:left}
+.opts button.on{border-color:var(--blue);background:#e6eff8;font-weight:700}
+/* notes */
+.nsec h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.nsec h3 .copy{margin-left:auto}
+.nsec pre{white-space:pre-wrap;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0;background:#f7f9fb;border-radius:10px;padding:10px;border:1px solid var(--line)}
+.copy{border:0;background:var(--blue);color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:700}
+.warn{background:#fde4e2;color:var(--red);border-radius:10px;padding:10px 12px;font-weight:600;font-size:15px;margin-bottom:12px}
+.note{background:#fff8e6;border:1px solid #f1d48a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+/* office report */
+#report{background:#fff}
+.rep{font:12.5px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#111;padding:18px}
+.rep h1{font-size:20px;margin:0;color:var(--blue)}
+.rep h2{font-size:15px;margin:18px 0 6px;color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:3px}
+.rep .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--blue);padding-bottom:8px}
+.rep table{width:100%;border-collapse:collapse}
+.rep td,.rep th{border:1px solid #cfd6de;padding:5px 7px;vertical-align:top;text-align:left}
+.rep th{background:#eef2f6;font-weight:700}
+.rep .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.rep .kpi{border:1px solid #cfd6de;border-radius:8px;padding:8px;text-align:center}
+.rep .kpi b{display:block;font-size:22px;color:var(--blue)}
+.rep .kpi.bad b{color:var(--red)}
+.rep .tech{font-size:16px;margin:20px 0 4px;color:#fff;background:var(--blue);padding:6px 10px;border-radius:6px}
+.rep .rec{border:1px solid #cfd6de;border-radius:8px;margin:10px 0;break-inside:avoid-page}
+.rep .rec .rh{background:#eef2f6;padding:7px 10px;display:flex;justify-content:space-between;gap:10px;border-radius:8px 8px 0 0}
+.rep .rec .rh b{font-size:14px}
+.rep .rec .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.rep .rec .col{padding:7px 9px;border-top:1px solid #cfd6de}
+.rep .rec .col+.col{border-left:1px solid #cfd6de}
+.rep .rec .col h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.rep .rec .col h5{margin:6px 0 1px;font-size:11.5px;color:#333}
+.rep .rec .col ul{margin:0;padding-left:15px}
+.rep .rec .col li{margin:0}
+.rep .rec .next{padding:6px 10px;border-top:1px solid #cfd6de;background:#fafbfc}
+.rep .st{font-weight:800;padding:1px 7px;border-radius:4px;font-size:11.5px}
+.rep .st.c{background:#e3f3e7;color:var(--green)}.rep .st.i{background:#fde4e2;color:var(--red)}.rep .st.r{background:#fff3d6;color:var(--amber)}
+.rep .nr{color:#888;font-style:italic}
+.rep .thumbs img{height:70px;margin:4px 4px 0 0;border:1px solid #ccc;border-radius:4px}
+.rep .foot{margin-top:14px;font-size:10.5px;color:#666;border-top:1px solid #ccc;padding-top:6px}
+@media print{
+  @page{size:Letter;margin:0.45in}
+  body{background:#fff}
+  .noprint,header.bar,.toast{display:none!important}
+  main{padding:0}
+  .app{max-width:none}
+  .rep{padding:0;font-size:10.5px}
+  .rep .tech{break-after:avoid}
+  .rep .rec{break-inside:auto}.rep .rec .rh,.rep .col h4,.rep .col h5{break-after:avoid;break-inside:avoid}.rep .col li{break-inside:avoid}
+  .rep .pb{break-before:page}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (max-width:560px){.rep .rec .cols{grid-template-columns:1fr}.rep .rec .col+.col{border-left:0}.rep .kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+/* Liberty HVAC Service Notes — core engine
+ * Pure functions: no network, no AI service. Turns a technician's free-form
+ * entries into Customer / Internal / Billing notes, time tracking and flags.
+ * Rule-based on purpose: free, offline, predictable, never invents facts.
+ */
+(function (root) {
+  'use strict';
+  const C = {};
+  const UNKNOWN = 'Unknown – Office Review Required';
+  C.UNKNOWN = UNKNOWN;
+  C.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  /* ---------------- formatting helpers ---------------- */
+  const pad = n => String(n).padStart(2, '0');
+  C.fmtTime = ts => {
+    if (ts == null) return '—';
+    const d = new Date(ts); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12; return `${h}:${pad(d.getMinutes())} ${ap}`;
+  };
+  C.fmtDate = ts => {
+    const d = new Date(ts);
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  };
+  C.dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  C.fmtMin = m => {
+    if (m == null) return '—';
+    m = Math.round(m); const h = Math.floor(m / 60), r = m % 60;
+    const hrs = (m / 60).toFixed(2).replace(/0$/, '').replace(/\.0$/, '');
+    if (m < 60) return `${m} min (${hrs} hrs)`;
+    return `${hrs} hrs (${h}h ${pad(r)}m)`;
+  };
+  C.money = n => n == null ? UNKNOWN : '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  /* ---------------- text normalisation ---------------- */
+  const NUM = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, ninety: 90 };
+  const NUMW = Object.keys(NUM).join('|');
+  function normalize(s) {
+    let t = ' ' + String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ') + ' ';
+    t = t.replace(/\b(twenty|thirty|forty|fifty)[- ](one|two|three|four|five|six|seven|eight|nine)\b/g, (m, a, b) => String(NUM[a] + NUM[b]));
+    t = t.replace(new RegExp(`\\b(\\d+|${NUMW}) and a half (hours?|hrs?)\\b`, 'g'), (m, a) => `${(NUM[a] ?? +a) + 0.5} hours`);
+    t = t.replace(/\b(an? )?hour and a half\b/g, '1.5 hours');
+    t = t.replace(/\b(a )?half (an )?hour\b/g, '30 minutes');
+    t = t.replace(/\b(a )?quarter (of an )?hour\b/g, '15 minutes');
+    t = t.replace(/\ba couple (of )?(hours?|hrs?)\b/g, '2 hours');
+    t = t.replace(/\ba couple (of )?(minutes?|mins?)\b/g, '2 minutes');
+    t = t.replace(/\ba few (minutes?|mins?)\b/g, '5 minutes');
+    t = t.replace(/\b(an?|one) (hour|hr)\b/g, '1 hour');
+    t = t.replace(/\b(an?|one) (minute|min)\b/g, '1 minute');
+    t = t.replace(new RegExp(`\\b(${NUMW})\\b`, 'g'), m => String(NUM[m]));
+    t = t.replace(/(\d)\s*-\s*(minutes?|mins?|min|hours?|hrs?|hour)\b/g, '$1 $2');
+    t = t.replace(/(\d+)\s+point\s+(\d+)/g, '$1.$2');
+    return t;
+  }
+  C.normalize = normalize;
+
+  function parseDuration(t) {
+    const m = t.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b(?:\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|min|m)\b)?|(\d+(?:\.\d+)?)\s*(?:minutes?|mins?|min)\b/);
+    if (!m) return null;
+    if (m[1]) return Math.round(parseFloat(m[1]) * 60 + (m[2] ? parseInt(m[2]) : 0));
+    return Math.round(parseFloat(m[3]));
+  }
+  C.parseDuration = t => parseDuration(normalize(t));
+
+  // Resolve a clock time ("at 9:15", "3pm") relative to the submission timestamp
+  function parseClock(t, ref, dir) {
+    const re = /(?:\b(?:at|around|about|by|@|since)\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?|\b(\d{1,2}):(\d{2})\s*(a\.?m\.?|p\.?m\.?)?|\b(\d{1,2})\s*(a\.?m\.?|p\.?m\.?))(?=[\s.,!?]|$)/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const h = +(m[1] || m[4] || m[7]); const mi = +(m[2] || m[5] || 0); const ap = (m[3] || m[6] || m[8] || '').replace(/\./g, '');
+      const after = t.slice(m.index + m[0].length, m.index + m[0].length + 14);
+      if (/^\s*(psi|volts?|v\b|amps?|degrees|°|lbs?|pounds?|%|minutes?|mins?|hours?|hrs?|mfd|ton|seer|ohms?|microns?|ppm)/.test(after)) continue;
+      if (h > 23 || mi > 59) continue;
+      const base = new Date(ref); base.setSeconds(0, 0);
+      const mk = hh => { const d = new Date(base); d.setHours(hh, mi, 0, 0); return d.getTime(); };
+      let cands;
+      if (ap === 'am') cands = [mk(h % 12)];
+      else if (ap === 'pm') cands = [mk((h % 12) + 12)];
+      else if (h > 12 || h === 0) cands = [mk(h)];
+      else cands = [mk(h % 12), mk((h % 12) + 12)];
+      const slack = 10 * 60000;
+      let pick;
+      if (dir === 'past') pick = cands.filter(c => c <= ref + slack).sort((a, b) => b - a)[0];
+      else if (dir === 'future') pick = cands.filter(c => c >= ref - slack).sort((a, b) => a - b)[0];
+      if (pick == null) pick = cands.sort((a, b) => Math.abs(a - ref) - Math.abs(b - ref))[0];
+      return pick;
+    }
+    return null;
+  }
+
+  function timeRef(t, ref, dir) {
+    let m = t.match(/(\d+(?:\.\d+)?\s*(?:hours?|hrs?|h|minutes?|mins?|min)\b(?:\s*(?:and\s*)?\d+\s*(?:minutes?|mins?|min)\b)?)\s+ago\b/);
+    if (m) return { ts: ref - parseDuration(m[1]) * 60000, how: 'relative' };
+    m = t.match(/\bin (?:about |around )?(\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?|min)\b)/);
+    if (m) return { ts: ref + parseDuration(m[1]) * 60000, how: 'relative' };
+    const c = parseClock(t, ref, dir);
+    if (c != null) return { ts: c, how: 'clock' };
+    return { ts: ref, how: 'submission' };
+  }
+
+  /* ---------------- vocabularies ---------------- */
+  const BRANDS = 'carrier|trane|lennox|goodman|rheem|ruud|york|bryant|amana|daikin|american standard|heil|payne|mitsubishi|fujitsu|bosch|coleman|frigidaire|tempstar|weil[- ]mclain|burnham|navien|rinnai|a\\.?o\\.? smith|bradford white|luxaire|comfortmaker|armstrong|ducane|nordyne|gibson|janitrol|weather king|lg|samsung|gree|honeywell|ecobee|nest|utica|peerless|buderus|viessmann|slant[/ ]?fin|first company|aprilaire';
+  const R = {
+    partsRun: /\b(supply house|parts? (run|house|store)|johnstone|ferguson|(pick|picked|picking|grab|grabbed|get|getting) (up )?(a |the |some |another )?(new )?(parts?|materials?)|(left|went|ran|go|going|headed|heading|drove) (to|for) (get|grab|pick|the supply|the store|the shop|parts?|a part|supplies)|ran to (the )?(store|supply|shop))\b/,
+    back: /\b(back from|came back|got back|returned|i'?m back|back on ?site|back at the (house|job|site))\b/,
+    arrive: /\b(just got here|got here|get here|arrived|arriving|arrive|pulled up|showed up|made it (here|to)|on ?site now|i'?m on ?site|now on ?site|got on ?site|got to the (job|house|site|customer))\b|^\s*on ?site\b/,
+    leftThing: /\bleft (the |it |a |them )?(system|unit|equipment|furnace|ac|a\/c|heat|it|thermostat|customer|note|message|voicemail|breaker|disconnect|power|boiler|blower|fan|tag|door|old)\b/,
+    depart: /\b(leaving|heading out|headed out|left (the )?(job|site|house|customer'?s?|property|jobsite)|left at|left \d|left (about |around )?\d+|departed|departing|off ?site|i'?m out|out of here|walking out|wrapped up and left|i left)\b/,
+    travel: /\b(drove|drive|driving|travel|traveled|travelled|commute|windshield time|on the road)\b/,
+    brk: /\b(lunch|break)\b/,
+    labor: /\b(spent|worked|working|labor|on ?site for|on (the |this )?job for|been (here|on ?site|working)|total (time|hours|labor)|hours on (this|the) job|clocked|was here for|here for (\d|about|around))\b/,
+    money: /\$\s*\d|\b\d+(?:\.\d{1,2})?\s*(dollars|bucks)\b|\b(cost|costs|price|priced|paid|receipt|invoice|markup|retail|wholesale)\b/,
+    reading: /\b(superheat|super heat|subcool(ing)?|sub ?cool|suction|discharge|head pressure|liquid (line )?(pressure|temp)|psig?|delta ?t|temp(erature)? split|static pressure|w\.?c\.?|inches of water|microns?|gas pressure|manifold pressure|ohms?|co (reading|level)|ppm|return (air )?temp|supply (air )?temp|outdoor temp)\b|\b(tested|measured|reading|reads|read|draw|drawing|pulling|checked at|metered)\b.*\d+(\.\d+)?\s*(mfd|uf|µf|amps?|volts?|v\b|°|degrees)|\d+(\.\d+)?\s*(mfd|uf|µf|amps?|volts?|°|degrees)\b.*\b(tested|measured|reading|reads|draw)\b/,
+    readingOld: /\b(superheat|super heat|subcool(ing)?|sub ?cool|suction|discharge|head pressure|liquid (line )?(pressure|temp)|psi|psig|amps?|amperage|amp draw|rla|volts?|voltage|vac|delta ?t|temp(erature)? split|static( pressure)?|w\.?c\.?|inches of water|mfd|uf|µf|microfarads?|microns?|gas pressure|manifold pressure|ohms?|resistance|co (reading|level)|ppm|°|degrees|return (air )?temp|supply (air )?temp|outdoor temp|reading)\b/,
+    equip: new RegExp(`\\b(${BRANDS})\\b|\\b(model|serial|s\\/n|m\\/n|mod(el)? ?#|ser(ial)? ?#|\\d(\\.\\d)? ?tons?|seer2?|btus?|\\d+ (years?|yrs?) old|installed in (19|20)\\d\\d|manufactured|age of (the )?(unit|system|equipment))\\b`),
+    complaintStrong: /\b(customer|homeowner|tenant|client|caller|resident|owner|landlord|property manager|she|he|they)\s+(says|said|reports?|reported|complain(s|ed|ing)?|stated|states|mentioned|called (about|because|for)|noticed)\b|\bcomplain(t|ts|ed|ing)\b|\b(call(ed)? (was |is )?(in )?for|came out for|here for (a |an |the )?(no|not|leak|noise|water|smell|odor)|service call for|reason for (the )?(call|visit)|dispatched for)\b/,
+    symptom: /\b(no (heat|cool|cooling|ac|a\/c|air|hot water)|not (cooling|heating|working|blowing|turning on|running|starting|igniting)|won'?t (turn on|start|cool|heat|run|shut off|ignite)|(making|loud) (a )?noise|water (leak|on the floor)|leaking water|smell|odor|short ?cycling|frozen|icing up)\b/,
+    finding: /\b(found|find|diagnos\w*|determined|tested|checked|measured|inspected|traced|troubleshot|the (problem|issue|cause)|caused by|due to|culprit)\b|\b(is|was|are|were|looks?|seems?|tested|reads?|reading|came back)\s+(bad|faulty|failed|failing|weak|shorted|open|burnt|burned|seized|clogged|plugged|dirty|frozen|iced|leaking|low|cracked|corroded|tripped|grounded|stuck|broken|dead|shot|toast|fried|blown|out of spec)\b|\b(bad|failed|weak|shorted|burnt|seized|clogged|cracked|blown|tripped|leaking|dirty|corroded)\s+[a-z]+|\bleak\b|\blow on (refrigerant|freon|charge|gas)\b|\b(not|isn'?t|wasn'?t|won'?t) (running|working|spinning|turning|closing|opening|igniting|lighting|coming on|starting|engaging)\b/,
+    work: /\b(replaced|replacing|replace the|installed|installing|cleaned|cleaning|flushed|repaired|fixed|reset|tightened|adjusted|cleared|charged|recharged|added|swapped|wired|rewired|lubricated|oiled|unclogged|vacuumed|evacuated|pulled (a )?vacuum|brazed|sealed|programmed|calibrated|put in|changed( out)?|blew out|restarted|re-?lit|relit|tuned|serviced|completed|secured|mounted|ran (a )?new|pressure tested|leak (checked|tested)|tested and verified|verified)\b/,
+    status: /\b(system|unit|equipment|furnace|ac|a\/c|air conditioner|condenser|heat pump|boiler|heat|heater|everything|it|all|water heater|mini ?split)\s+(is |was |are |now |'s |is now |currently |back |still )*(running|working|operating|cooling|heating|functioning|up and running|on|up|online|operational|off|down|shut (off|down)|not (running|working|operating|cooling|heating)|inoperable|locked out|tagged out|red[- ]tagged|disabled)\b|\bleft (the )?(system|unit|equipment|furnace|ac|a\/c|boiler|heat|heater|it|water heater)\s+(running|on|off|operating|working|shut off|shut down|disabled|down|in (heat|cool|auto))\b|\bred[- ]?tag(ged)?\b|\b(running|working|cooling|heating|operating) (good|great|fine|normally|properly|well|correctly)\b/,
+    statusBad: /\b(off|down|shut (off|down)|not (running|working|operating|cooling|heating)|inoperable|locked out|tagged out|red[- ]?tag(ged)?|disabled)\b/,
+    recommend: /\b(recommend\w*|suggest\w*|advis\w*|should (replace|consider|have|be|get|upgrade|clean|think)|consider (replacing|upgrading|a|an)|told (the )?(customer|homeowner|tenant|her|him|them)|quote|estimate|upgrade|maintenance (plan|agreement)|end of (its )?life|nearing (the )?end|due for)\b/,
+    ret: /\b(come back|coming back|return (visit|trip)|go back|need(s)? to return|will return|follow[- ]?up (visit|trip)|waiting (on|for) (a |the )?\w+|back (tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|next week|later)|second visit|another visit|not (finished|done|complete)|didn'?t finish|couldn'?t finish|still need(s)? to|need to order|on order|return to (finish|install|complete|replace))\b/,
+    need: /\b(need(s)? (a |an |to order |to get |new |another )?|order(ed)?|on order|waiting (on|for)|requires?|special order|to be ordered)\b/,
+    complication: /\b(couldn'?t|could not|unable|can'?t|difficult|hard to|tight (space|access|fit)|access (issue|problem)|no access|attic|crawl ?space|stripped|rusted|seized bolt|delay(ed)?|took longer|problem (with|getting)|issue (with|getting)|had to|dog|not home|locked|wrong part|missing part|warranty|unsafe|hazard)\b/,
+    office: /\b(office|call (the )?(customer|homeowner|back)|schedule|warranty|claim|invoice|bill(ing)?|po\b|purchase order|permit|send (a |the )?(quote|estimate)|follow up with|callback|call back)\b/,
+    internalTag: /^\s*((internal|office|private)\s*:|note to (the )?office\b[:\-,]?|for the office\s*:)/,
+    unknownPrice: /\b(don'?t know|do not know|not sure|no idea|unknown|no price|didn'?t get (a |the )?(price|receipt)|price (tbd|unknown)|check (the )?price|need (a |the )?price)\b/,
+    customerSupplied: /\bcustomer('?s)? (supplied|provided|own|bought)|supplied by (the )?customer|customer had (one|it|a)\b/,
+    another: /\b(another|second|2nd|third|3rd|additional|extra|more)\b/,
+    includesTravel: /\b(includ\w*|with|plus) (the )?(drive|driving|travel)/,
+    total: /\b(total|in all|altogether|overall)\b/,
+  };
+  C.R = R;
+
+  // canonical material vocabulary: [regex, canonical name]
+  const MATS = [
+    [/\bhard ?start( kit)?\b/, 'hard start kit'],
+    [/\bvalve cores?\b|\bschrader( valve)?s?\b/, 'valve core'],
+    [/\b(dual( run)?|run|start)? ?capacitors?\b|\bcaps?\b(?! (off|on|it))/, 'capacitor'],
+    [/\bcontactors?\b/, 'contactor'],
+    [/\b(r-?410a?|410a|puron)\b/, 'R-410A refrigerant'],
+    [/\b(r-?22|freon 22)\b/, 'R-22 refrigerant'],
+    [/\b(r-?454b|454b|puron advance)\b/, 'R-454B refrigerant'],
+    [/\b(r-?32)\b/, 'R-32 refrigerant'],
+    [/\b(freon|refrigerant)\b/, 'refrigerant'],
+    [/\bfilter[- ]?driers?\b|\bdriers?\b/, 'filter drier'],
+    [/\b(air )?filters?\b/, 'filter'],
+    [/\bthermostats?\b|\bt-?stats?\b/, 'thermostat'],
+    [/\b(condenser )?fan motors?\b|\bcondenser motor\b/, 'condenser fan motor'],
+    [/\bblower (motor|wheel)s?\b|\becm motor\b/, 'blower motor'],
+    [/\binducer( motor)?s?\b|\bdraft inducer\b/, 'inducer motor'],
+    [/\b(hot surface )?ign[ie]tors?\b|\bigniters?\b/, 'igniter'],
+    [/\bflame (sensor|rod)s?\b/, 'flame sensor'],
+    [/\bpressure switch(es)?\b/, 'pressure switch'],
+    [/\blimit switch(es)?\b|\brollout switch(es)?\b/, 'limit switch'],
+    [/\bfloat switch(es)?\b|\bsafety switch(es)?\b/, 'float switch'],
+    [/\b(control|circuit|defrost|furnace) boards?\b/, 'control board'],
+    [/\brelays?\b/, 'relay'],
+    [/\bfuses?\b/, 'fuse'],
+    [/\b(circuit )?breakers?\b/, 'breaker'],
+    [/\bdisconnects?( box)?\b/, 'disconnect'],
+    [/\bwhips?\b/, 'electrical whip'],
+    [/\bcondensate pumps?\b/, 'condensate pump'],
+    [/\b(drain line|pvc|p-?trap)\b/, 'drain line / PVC'],
+    [/\bbelts?\b/, 'belt'],
+    [/\btransformers?\b/, 'transformer'],
+    [/\bcompressors?\b/, 'compressor'],
+    [/\b(txv|expansion valve)s?\b/, 'TXV (expansion valve)'],
+    [/\bgas valves?\b/, 'gas valve'],
+    [/\bthermocouples?\b/, 'thermocouple'],
+    [/\b(evaporator |condenser |indoor |outdoor )?coils?\b/, 'coil'],
+    [/\bline ?sets?\b/, 'line set'],
+    [/\b(armaflex|insulation)\b/, 'insulation'],
+    [/\b(foil |duct )?tape\b/, 'tape'],
+    [/\b(fittings?|couplings?|elbows?|unions?)\b/, 'fittings'],
+    [/\bsurge protectors?\b/, 'surge protector'],
+    [/\b(circulator|circulating|water) pumps?\b/, 'circulator pump'],
+    [/\b(thermostat )?wire\b|\bwiring\b/, 'wire'],
+    [/\bmastic\b/, 'mastic'],
+    [/\bdampers?\b/, 'damper'],
+    [/\bnitrogen\b/, 'nitrogen'],
+    [/\bbrazing rods?\b|\bsil-?fos\b/, 'brazing rod'],
+    [/\b(pan )?tablets?\b|\bdrain pan tabs?\b/, 'drain pan tablets'],
+    [/\bgaskets?\b/, 'gasket'],
+    [/\bbearings?\b/, 'bearing'],
+    [/\bpulleys?\b/, 'pulley'],
+    [/\bpad\b|\bcondenser pad\b/, 'condenser pad'],
+  ];
+  const MATVERB = /\b(used|use|installed|install|replaced|replacing|put in|added|adding|charged|bought|buy|purchased|picked up|grabbed|swapped|new|got (a|an|the|some)|took (a|an|one)|from (the )?(truck|van|stock|supply house))\b/;
+
+  function findMat(t) {
+    for (const [re, name] of MATS) { const m = t.match(re); if (m) return { name, idx: m.index, len: m[0].length, raw: m[0] }; }
+    return null;
+  }
+  function specOf(t) {
+    const m = t.match(/\b\d\/\d\s*hp\b|\b\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*(?:mfd|uf|µf)?|\b\d+(?:\.\d+)?\s*(?:mfd|uf|µf|amps?|volts?|v\b|hp|ton|va)\b|\b\d+\s*x\s*\d+\s*x\s*\d+\b|\b1\/\d\s*hp\b|\b\d+\s*pole\b/);
+    return m ? m[0].replace(/\s+/g, '').replace(/amps?$/, ' amp').replace(/volts?$/, 'V').replace(/(mfd|uf|µf)$/, ' MFD').trim() : '';
+  }
+  function priceOf(t) {
+    let m = t.match(/\$\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
+    if (!m) m = t.match(/\b(\d+(?:\.\d{1,2})?)\s*(?:dollars|bucks)\b/);
+    if (!m) m = t.match(/\b(?:cost|costs|paid|price|priced(?: at)?|was|for)\s+(?:me\s+)?(\d+(?:\.\d{1,2})?)\b(?!\s*(?:\/|mfd|uf|amps?|volts?|tons?|lbs?|pounds?|psi|%|minutes?|mins?|hours?|hrs?|years?|degrees|ft|feet|x))/);
+    if (!m) return null;
+    const v = parseFloat(m[1].replace(/,/g, ''));
+    return { value: v, each: /\b(each|apiece|a piece|per)\b/.test(t.slice(m.index)) };
+  }
+  function qtyOf(t, mat) {
+    let m = t.match(/\b(\d+(?:\.\d+)?)\s*(lbs?|pounds?|oz|ounces?|ft|feet|foot)\b/);
+    if (m) return { qty: parseFloat(m[1]), unit: /^(lb|pound)/.test(m[2]) ? 'lb' : /^(oz|ounce)/.test(m[2]) ? 'oz' : 'ft' };
+    m = t.match(/\b(\d+)\s*x\b(?!\s*\d)|\bx\s*(\d+)\b|\bqty\.?\s*(\d+)|\b(\d+) of (them|those)\b/);
+    if (m) return { qty: +(m[1] || m[2] || m[3] || m[4]), unit: 'ea' };
+    if (mat) {
+      const before = t.slice(Math.max(0, mat.idx - 22), mat.idx);
+      const bm = before.match(/\b(\d+)\s+(?:new\s+|more\s+|extra\s+)?(?:[a-z\/0-9.-]+\s+){0,2}$/);
+      if (bm && /s\b/.test(mat.raw) && +bm[1] < 50) return { qty: +bm[1], unit: 'ea' };
+    }
+    return { qty: 1, unit: 'ea' };
+  }
+
+  const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function splitSentences(text) {
+    return String(text).split(/(?<=[.!?])\s+|\n+|;\s*/).map(s => s.trim()).filter(Boolean);
+  }
+  function splitClauses(t) {
+    const raw = t.split(/,|\band (?=(?:a|an|the|\d|one|two|new|also|some|another|used|installed|replaced|added|put)\b)|\bplus\b|\balso\b/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    for (const c of raw) {
+      if (out.length && !findMat(c) && !MATVERB.test(c)) out[out.length - 1] += ', ' + c; else out.push(c);
+    }
+    return out;
+  }
+
+  function isTimeClause(c) {
+    const t = normalize(c);
+    return R.partsRun.test(t) || R.back.test(t) && /supply|parts?|store|shop/.test(t) || R.arrive.test(t) || /^\s*back (at|on|to|with)\b/.test(t) || (R.depart.test(t) && !R.leftThing.test(t)) ||
+      (R.brk.test(t) && !/breaker/.test(t)) || ((R.travel.test(t) || R.labor.test(t)) && parseDuration(t) != null) || /^\s*(now|right now)\s*$/.test(t);
+  }
+  function stripTime(raw) {
+    const parts = String(raw).split(/,\s*|\s+-\s+|\s+and\s+(?=(?:i|we|the|customer|it|unit|system)\b)/i);
+    return parts.filter(p => p.trim() && !isTimeClause(p)).join(', ').trim().replace(/^[,\s]+|[,\s]+$/g, '');
+  }
+
+  /* ---------------- customer-friendly wording ---------------- */
+  const GLOSS = [
+    [/\bcap\b/gi, 'capacitor'], [/\bcaps\b/gi, 'capacitors'], [/\bt-?stat\b/gi, 'thermostat'],
+    [/\bfreon\b/gi, 'refrigerant'], [/\btxv\b/gi, 'expansion valve'], [/\ba\/?c\b/gi, 'A/C'],
+    [/\b(was|is) (shot|toast|fried|junk|dead|garbage|bad)\b/gi, '$1 faulty'], [/\b(shot|toast|fried|junk|dead|garbage) (\w+)/gi, 'failed $2'],
+    [/\b(it'?s|its|it is) (bad|shot|toast|fried|dead|junk)\b/gi, 'it had failed'], [/\b(are|were) (shot|toast|fried|junk|dead|bad)\b/gi, '$1 worn out'],
+    [/\bbad (\w+)/gi, 'faulty $1'], [/\bgonna\b/gi, 'going to'], [/\bwanna\b/gi, 'want to'], [/\bkinda\b/gi, 'somewhat'],
+    [/\bcuz\b/gi, 'because'], [/\bhomeowner\b/gi, 'customer'], [/\bh\/o\b/gi, 'customer'], [/\bpsi\b/g, 'PSI'],
+    [/\b(customer|she|he|they|tenant|manager|owner|caller|resident) (says|said|states|stated|mentioned|reports|reported)\b/gi, 'customer reported'],
+    [/\b(customer|she|he|they) complain(s|ed)( of| about| that)?\b/gi, 'customer reported'],
+  ];
+  function customerize(s) {
+    let t = s.replace(R.internalTag, '').trim();
+    t = t.replace(/\b(um+|uh+|like,|basically|so yeah|you know|okay so|ok so|alright so|just)\b\s*/gi, '');
+    t = t.replace(/^(so|and|then|ok|okay|alright)\b[,\s]*/i, '');
+    for (const [re, rep] of GLOSS) t = t.replace(re, rep);
+    t = t.replace(/^(i|we)('ve| have)? (also )?(\w+)/i, (m, a, b, c, v) => v.charAt(0).toUpperCase() + v.slice(1));
+    t = t.replace(/\bi\b/g, 'technician').replace(/\bmy\b/gi, 'the');
+    t = t.replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    if (!/[.!?]$/.test(t)) t += '.';
+    return t;
+  }
+  C.customerize = customerize;
+  // remove prices / internal sourcing from text shown to the customer
+  function scrubMoney(s) {
+    return String(s)
+      .replace(/[,;]?\s*(?:\b(?:for|at|cost|costs|was|paid|priced at|priced|price)\s*)?\$\s*\d[\d,]*(\.\d{1,2})?(\s*(each|apiece|a piece))?/gi, '')
+      .replace(/[,;]?\s*\b\d+(\.\d{1,2})?\s*(dollars|bucks)\b/gi, '')
+      .replace(/[,;]?\s*\b(no price|price unknown|don'?t know (the )?(price|cost)( on [\w\s-]+)?|not sure (of|on) (the )?(price|cost))\b/gi, '')
+      .replace(/\s*\b(from|off|out of) (the |my )?(truck|van|stock)\b/gi, '')
+      .replace(/\s+([,.])/g, '$1').replace(/,\s*\./g, '.').trim();
+  }
+  C.scrubMoney = scrubMoney;
+  function tidy(s) { let t = s.replace(R.internalTag, '').trim(); if (!t) return ''; t = t.charAt(0).toUpperCase() + t.slice(1); return /[.!?]$/.test(t) ? t : t + '.'; }
+
+  /* ---------------- receipt OCR text parsing ---------------- */
+  C.parseReceiptText = function (text) {
+    const lines = String(text).split(/\n/).map(l => l.trim()).filter(Boolean);
+    const amt = l => { const m = l.match(/\$?\s*(\d{1,5}(?:,\d{3})*\.\d{2})\s*$/); return m ? parseFloat(m[1].replace(/,/g, '')) : null; };
+    let total = null, subtotal = null, tax = null; const items = [];
+    for (const l of lines) {
+      const low = l.toLowerCase(); const a = amt(l);
+      if (a == null) continue;
+      if (/sub\s*-?\s*total/.test(low)) subtotal = a;
+      else if (/\btax\b/.test(low)) tax = a;
+      else if (/\b(total|amount due|balance due|grand total)\b/.test(low) && !/\b(items?|qty|savings)\b/.test(low)) total = Math.max(total || 0, a);
+      else if (!/\b(change|cash|visa|mastercard|amex|card|tender|paid|debit|credit|approved|auth)\b/.test(low)) items.push({ text: l.replace(/\$?\s*\d[\d,]*\.\d{2}\s*$/, '').trim(), amount: a });
+    }
+    let confidence = total != null ? 'medium' : 'low';
+    if (total == null && items.length) { total = Math.max(...items.map(i => i.amount)); confidence = 'low'; }
+    const vendor = (lines.find(l => /[a-z]{3,}/i.test(l) && !/receipt|invoice|date|time/i.test(l)) || '').slice(0, 40);
+    const dm = String(text).match(/\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/);
+    return { vendor, date: dm ? dm[1] : null, subtotal, tax, total, items, confidence };
+  };
+
+  /* ---------------- main analysis ---------------- */
+  C.analyze = function (visit, opts = {}) {
+    const close = visit.close || {};
+    const entries = (visit.entries || []).filter(e => !e.deleted).slice().sort((a, b) => a.ts - b.ts);
+    const out = {
+      arrivals: [], departures: [], travel: [], breaks: [], laborReports: [], partsRuns: [],
+      complaint: [], findings: [], work: [], status: [], recommend: [], returnLines: [], partsNeeded: [],
+      readings: [], equipment: [], complications: [], office: [], other: [], internalOnly: [],
+      materials: [], receipts: [], photos: [], flags: [], conflicts: [], missing: [], exceptions: [],
+      pending: { lunchNoDuration: [], partsRunNoDuration: [] }, edited: [],
+    };
+    const seenTime = new Set();
+    let openPartsRun = null; let entryIndex = 0;
+
+    for (const e of entries) {
+      entryIndex++;
+      if (e.history && e.history.length) out.edited.push(e);
+      if (e.type === 'photo') {
+        const p = { id: e.id, kind: e.kind || 'photo', caption: e.text || '', ts: e.ts, amount: e.amount ?? null, vendor: e.vendor || '', ocr: e.ocr || null, amountSource: e.amountSource || null };
+        (p.kind === 'photo' ? out.photos : out.receipts).push(p);
+        if (!e.text) continue;
+      }
+      for (const raw of splitSentences(e.text || '')) {
+        const t = normalize(raw); const ts = e.ts; const src = { entryId: e.id, ts, text: raw };
+        const internal = R.internalTag.test(t);
+        let used = false; let timeOnly = false;
+        const dur = parseDuration(t);
+        const dupKey = t.trim();
+
+        // --- time statements ---
+        const isRun = R.partsRun.test(t);
+        if (isRun || (openPartsRun && R.back.test(t))) {
+          used = timeOnly = true;
+          if (isRun && dur != null && !/\bago\b/.test(t)) out.partsRuns.push({ ...src, minutes: dur });
+          else if (isRun && R.back.test(t)) {
+            if (openPartsRun) { out.partsRuns.push({ ...src, minutes: Math.round((ts - openPartsRun.ts) / 60000), from: openPartsRun.ts, to: ts }); openPartsRun = null; }
+            else { const pr = { ...src, minutes: null }; out.partsRuns.push(pr); out.pending.partsRunNoDuration.push(pr); }
+          } else if (isRun) {
+            const tr = timeRef(t, ts, 'past'); openPartsRun = { ...src, ts: tr.ts };
+          } else if (openPartsRun) {
+            const tr = timeRef(t, ts, 'past');
+            out.partsRuns.push({ ...src, minutes: Math.round((tr.ts - openPartsRun.ts) / 60000), from: openPartsRun.ts, to: tr.ts }); openPartsRun = null;
+          }
+        } else if (R.arrive.test(t) && !(openPartsRun && /\bback\b/.test(t))) {
+          used = timeOnly = true;
+          if (!seenTime.has(dupKey)) { const tr = timeRef(t, ts, 'past'); out.arrivals.push({ ...src, at: tr.ts, how: tr.how }); }
+        } else if (R.depart.test(t) && !R.leftThing.test(t)) {
+          used = timeOnly = true;
+          const dir = /\bleaving|heading out|departing\b/.test(t) && /\bat\b|\bin\b/.test(t) ? 'future' : 'past';
+          if (!seenTime.has(dupKey)) { const tr = timeRef(t, ts, dir); out.departures.push({ ...src, at: tr.ts, how: tr.how }); }
+        }
+        if (R.brk.test(t) && !/\bbreaker/.test(t)) {
+          used = timeOnly = true;
+          if (!seenTime.has(dupKey)) {
+            if (dur != null) out.breaks.push({ ...src, minutes: dur }); else out.pending.lunchNoDuration.push(src);
+          }
+        } else if (R.travel.test(t) && dur != null && !isRun && !R.labor.test(t.replace(/\bdrive|driving|travel\w*/g, ''))) {
+          used = timeOnly = true;
+          if (!seenTime.has(dupKey)) out.travel.push({ ...src, minutes: dur, total: R.total.test(t) });
+        } else if (R.labor.test(t) && dur != null && !isRun && !/\bago\b/.test(t)) {
+          used = timeOnly = true;
+          if (!seenTime.has(dupKey)) out.laborReports.push({ ...src, minutes: dur, includesTravel: R.includesTravel.test(t) });
+        }
+        if (timeOnly) seenTime.add(dupKey);
+        // keep time-tracking phrases out of the narrative notes ("Just got here, customer says..." -> "customer says...")
+        const narr = timeOnly ? stripTime(raw) : raw;
+        const nt = normalize(narr);
+
+        // --- materials & parts needed ---
+        const needing = R.need.test(t) && !/\b(used|installed|replaced|put in|added)\b/.test(t);
+        for (const cl of splitClauses(t)) {
+          const mat = findMat(cl);
+          if (!mat) {
+            const p = priceOf(cl);
+            const last = out.materials[out.materials.length - 1];
+            if (p && last && last.cost == null && last.sources[last.sources.length - 1].entryId === e.id) {
+              last.cost = p.each ? p.value * last.qty : p.value; last.unitPrice = p.each ? p.value : null; last.priceStatus = 'known';
+            }
+            continue;
+          }
+          if (needing || (R.need.test(cl) && !MATVERB.test(cl))) {
+            const nm = cap1((specOf(cl) + ' ' + mat.name).trim());
+            if (!out.partsNeeded.some(p => p.name === nm)) out.partsNeeded.push({ ...src, name: nm });
+            used = true; continue;
+          }
+          const p = priceOf(cl);
+          const isMat = MATVERB.test(cl) || p || R.unknownPrice.test(cl) || R.customerSupplied.test(cl);
+          if (!isMat) continue;
+          if (/\b(old|existing|original|failed|bad)\s+(\w+\s+)?$/.test(cl.slice(0, mat.idx)) && !/\bwith\b/.test(cl) && !p) { /* "replaced the old cap" still a material */ }
+          let spec = specOf(cl);
+          // "replaced X with Y" -> describe the new part
+          const w = cl.match(/\bwith (an? |the )?(new )?(.+)$/); if (w && specOf(w[3])) spec = specOf(w[3]);
+          const q = qtyOf(cl, mat);
+          const item = {
+            id: mat.name + '|' + spec, key: mat.name, name: cap1((spec ? spec + ' ' : '') + mat.name), qty: q.qty, unit: q.unit,
+            cost: null, unitPrice: null, priceStatus: 'unknown', sources: [src], notes: [],
+          };
+          if (R.customerSupplied.test(cl)) { item.priceStatus = 'customer'; item.cost = 0; item.notes.push('Customer-supplied'); }
+          else if (p) { item.cost = p.each ? +(p.value * q.qty).toFixed(2) : p.value; item.unitPrice = p.each ? p.value : null; item.priceStatus = 'known'; }
+          // de-duplicate: same part mentioned again without saying "another"
+          const ex = out.materials.find(m => (m.key === item.key || (item.key === 'refrigerant' && /refrigerant$/.test(m.key)) || (m.key === 'refrigerant' && /refrigerant$/.test(item.key))) && (m.id === item.id || !spec || !m.id.split('|')[1]) && !R.another.test(cl));
+          if (ex) {
+            ex.sources.push(src);
+            if ((!ex.id.split('|')[1] && spec) || (ex.key === 'refrigerant' && item.key !== 'refrigerant')) { ex.id = item.id; ex.name = item.name; ex.key = item.key; }
+            if (item.unit !== 'ea' && ex.unit === 'ea') { ex.qty = item.qty; ex.unit = item.unit; }
+            if (item.priceStatus === 'known') {
+              if (ex.priceStatus === 'known' && Math.abs(ex.cost - item.cost) > 0.009) {
+                out.conflicts.push({ type: 'material-price', text: `${ex.name}: price stated as ${C.money(ex.cost)} and ${C.money(item.cost)}`, material: ex.id, options: [ex.cost, item.cost] });
+                ex.conflict = [ex.cost, item.cost];
+              } else if (ex.priceStatus !== 'known') { ex.cost = item.cost; ex.unitPrice = item.unitPrice; ex.priceStatus = 'known'; }
+            }
+            ex.notes.push('Mentioned more than once – counted once');
+          } else {
+            if (R.another.test(cl) && out.materials.some(m => m.key === item.key)) item.id += '#' + out.materials.length;
+            out.materials.push(item);
+          }
+          used = true;
+        }
+
+        // --- narrative classification ---
+        if (!narr) continue;
+        const n = { ...src, text: narr, internal };
+        if (internal) { out.internalOnly.push(n); continue; }
+        let placed = false;
+        if (R.complaintStrong.test(nt) || (R.symptom.test(nt) && entryIndex <= 2 && !R.work.test(nt) && !R.status.test(nt))) { out.complaint.push(n); placed = true; }
+        if (!placed && R.recommend.test(nt)) { out.recommend.push(n); placed = true; }
+        if (R.ret.test(nt)) { out.returnLines.push(n); placed = true; }
+        if (!placed && R.work.test(nt)) { out.work.push(n); placed = true; }
+        if (!placed && R.finding.test(nt)) { out.findings.push(n); placed = true; }
+        if (R.status.test(nt)) { out.status.push(n); placed = true; }
+        if (R.reading.test(nt) && /\d/.test(nt)) { out.readings.push(n); placed = true; }
+        if (R.equip.test(nt) && !R.need.test(nt)) { out.equipment.push(n); placed = true; }
+        if (R.complication.test(nt)) { out.complications.push(n); placed = true; }
+        if (R.office.test(nt)) { out.office.push(n); placed = true; }
+        if (!placed && !used) out.other.push(n);
+        else if (!placed && used && !R.money.test(nt)) out.other.push(n);
+      }
+    }
+    if (openPartsRun) { const pr = { ...openPartsRun, minutes: null, open: true }; out.partsRuns.push(pr); out.pending.partsRunNoDuration.push(pr); }
+
+    /* ----- close-out answers override / fill ----- */
+    if (close.complaint) out.complaint.push({ text: close.complaint, ts: close.at, fromClose: true });
+    if (close.partsRunMinutes != null) out.partsRuns.filter(p => p.minutes == null).forEach(p => { p.minutes = close.partsRunMinutes; p.fromClose = true; });
+    if (close.breakMinutes != null && out.pending.lunchNoDuration.length) out.breaks.push({ text: 'Break/lunch (confirmed at close)', minutes: close.breakMinutes, fromClose: true });
+    if (close.materialPrices) for (const m of out.materials) {
+      const v = close.materialPrices[m.id];
+      if (v != null && v !== '' && m.priceStatus === 'unknown') { m.cost = +v; m.priceStatus = 'known'; m.notes.push('Price entered at close'); }
+    }
+    if (close.materialConflict) for (const m of out.materials) if (m.conflict && close.materialConflict[m.id] != null) {
+      m.cost = +close.materialConflict[m.id]; m.notes.push('Price conflict resolved by technician'); m.resolved = true;
+    }
+
+    /* ----- time math ----- */
+    const T = {};
+    const arrs = out.arrivals; const deps = out.departures;
+    if (arrs.length) {
+      T.arrival = arrs[0].at;
+      const spread = Math.max(...arrs.map(a => a.at)) - Math.min(...arrs.map(a => a.at));
+      if (arrs.length > 1 && spread > 10 * 60000) {
+        out.conflicts.push({ type: 'arrival', text: `Arrival time stated more than once: ${arrs.map(a => C.fmtTime(a.at)).join(' vs ')}`, options: arrs.map(a => a.at) });
+      }
+    }
+    if (close.arrivalTs) T.arrival = close.arrivalTs;
+    if (deps.length) T.departure = deps[deps.length - 1].at;
+    if (close.departureTs) T.departure = close.departureTs;
+    const brkMin = out.breaks.reduce((s, b) => s + b.minutes, 0);
+    T.breakMinutes = brkMin;
+    T.partsRunMinutes = out.partsRuns.reduce((s, p) => s + (p.minutes || 0), 0);
+    if (T.arrival && T.departure) {
+      T.spanMinutes = Math.round((T.departure - T.arrival) / 60000);
+      if (T.spanMinutes <= 0) { out.conflicts.push({ type: 'span', text: `Departure (${C.fmtTime(T.departure)}) is not after arrival (${C.fmtTime(T.arrival)})` }); T.spanMinutes = null; }
+      else T.computedLabor = T.spanMinutes - brkMin - T.partsRunMinutes;
+    }
+    const lastReport = out.laborReports[out.laborReports.length - 1];
+    if (out.laborReports.length > 1) {
+      const vals = [...new Set(out.laborReports.map(l => l.minutes))];
+      if (vals.length > 1) out.conflicts.push({ type: 'labor-reports', text: `Labor stated differently in separate updates: ${vals.map(v => C.fmtMin(v)).join(' vs ')}`, options: vals });
+    }
+    if (lastReport) T.reportedLabor = lastReport.minutes;
+    if (lastReport && lastReport.includesTravel) out.exceptions.push('Technician said reported hours include travel time – office to split travel from labor.');
+    if (T.reportedLabor != null && T.computedLabor != null && Math.abs(T.reportedLabor - T.computedLabor) > 15) {
+      out.conflicts.push({ type: 'labor', text: `Technician reported ${C.fmtMin(T.reportedLabor)} labor, but arrival ${C.fmtTime(T.arrival)} → departure ${C.fmtTime(T.departure)}${brkMin ? ` less ${brkMin} min break` : ''}${T.partsRunMinutes ? ` less ${T.partsRunMinutes} min parts run` : ''} = ${C.fmtMin(T.computedLabor)}`, options: [T.computedLabor, T.reportedLabor] });
+    }
+    // final labor
+    if (close.laborMinutes != null) { T.labor = close.laborMinutes; T.laborSource = 'Confirmed by technician at close-out'; }
+    else if (T.computedLabor != null && T.reportedLabor != null) {
+      if (Math.abs(T.reportedLabor - T.computedLabor) <= 15) { T.labor = T.reportedLabor; T.laborSource = `Technician reported; matches arrival/departure times (${C.fmtMin(T.computedLabor)})`; }
+      else { T.labor = null; T.laborSource = 'CONFLICT – see flags'; }
+    } else if (T.computedLabor != null) { T.labor = T.computedLabor; T.laborSource = `Arrival ${C.fmtTime(T.arrival)} → departure ${C.fmtTime(T.departure)}${brkMin ? `, less ${brkMin} min break` : ''}${T.partsRunMinutes ? `, less ${T.partsRunMinutes} min parts run (listed under travel)` : ''}`; }
+    else if (T.reportedLabor != null) { T.labor = T.reportedLabor; T.laborSource = 'Technician-reported total'; }
+    else { T.labor = null; T.laborSource = 'Not recorded'; }
+    // travel (never added to labor)
+    const totals = out.travel.filter(x => x.total); const parts = out.travel.filter(x => !x.total);
+    if (totals.length) {
+      T.travel = totals[totals.length - 1].minutes;
+      const sum = parts.reduce((s, x) => s + x.minutes, 0);
+      if (parts.length && sum !== T.travel) out.conflicts.push({ type: 'travel', text: `Travel total stated as ${T.travel} min, but individual drives add up to ${sum} min` });
+    } else T.travel = parts.length ? parts.reduce((s, x) => s + x.minutes, 0) : null;
+    out.time = T;
+
+    /* ----- receipts (never double count) ----- */
+    const rc = close.receiptCovered || {};
+    out.receiptLines = [];
+    for (const r of out.receipts) {
+      const label = `${r.kind === 'invoice' ? 'Invoice' : 'Receipt'}${r.vendor ? ' – ' + r.vendor : ''}`;
+      if (r.amount == null) { out.receiptLines.push(`${label}: amount not entered (photo attached) – office to review`); out.exceptions.push(`${label} attached without a confirmed amount.`); continue; }
+      const verified = r.amountSource === 'ocr' ? ' (read from photo – please verify)' : '';
+      const decision = rc[r.id] || (out.materials.length ? null : 'separate');
+      if (decision === 'separate') {
+        out.materials.push({ id: 'receipt|' + r.id, key: 'receipt', name: `Materials per ${label.toLowerCase()}`, qty: 1, unit: 'lot', cost: r.amount, priceStatus: 'known', sources: [{ entryId: r.id, ts: r.ts, text: label }], notes: ['From receipt' + verified] });
+        out.receiptLines.push(`${label}: ${C.money(r.amount)}${verified} – counted as material cost`);
+      } else if (decision && decision.startsWith('item:')) {
+        const m = out.materials.find(x => x.id === decision.slice(5));
+        if (m && m.priceStatus !== 'known') { m.cost = r.amount; m.priceStatus = 'known'; m.notes.push('Price from ' + label.toLowerCase() + verified); }
+        out.receiptLines.push(`${label}: ${C.money(r.amount)}${verified} – applied to ${m ? m.name : 'listed item'} (not added again)`);
+      } else if (decision === 'covered') {
+        out.receiptLines.push(`${label}: ${C.money(r.amount)}${verified} – covers materials listed above (not added again)`);
+      } else {
+        out.receiptLines.push(`${label}: ${C.money(r.amount)}${verified} – NOT added to totals; office to match against materials listed`);
+        out.exceptions.push(`${label} (${C.money(r.amount)}) not matched to listed materials – office to reconcile.`);
+      }
+    }
+
+    /* ----- material totals ----- */
+    out.knownMaterialTotal = +out.materials.filter(m => m.priceStatus === 'known' && !(m.conflict && !m.resolved)).reduce((s, m) => s + m.cost, 0).toFixed(2);
+    out.unknownMaterials = out.materials.filter(m => m.priceStatus === 'unknown' || (m.conflict && !m.resolved));
+
+    /* ----- status / return ----- */
+    const lastStatus = out.status[out.status.length - 1];
+    out.equipmentStatus = close.status || (lastStatus ? customerize(lastStatus.text) : null);
+    const rv = close.returnVisit;
+    out.returnVisit = rv ? { needed: !!rv.needed, reason: rv.reason || '', parts: rv.parts || '' } : { needed: out.returnLines.length > 0 || out.partsNeeded.length > 0, reason: '', parts: '' , auto: true };
+    if (out.returnVisit.needed && !out.returnVisit.reason) out.returnVisit.reason = out.returnLines.map(l => tidy(l.text)).join(' ');
+    if (out.returnVisit.needed && !out.returnVisit.parts && out.partsNeeded.length) out.returnVisit.parts = out.partsNeeded.map(p => p.name).join(', ');
+
+    /* ----- missing info ----- */
+    if (T.labor == null) out.missing.push(T.laborSource.startsWith('CONFLICT') ? 'Labor hours (conflicting)' : 'Labor hours');
+    if (!out.complaint.length && !(visit.visitNumber > 1)) out.missing.push('Customer complaint');
+    if (!out.work.length && !out.findings.length) out.missing.push('Findings / work performed');
+    if (!out.equipmentStatus) out.missing.push('Equipment status on departure');
+    if (T.arrival && !T.departure && T.labor == null) out.missing.push('Departure time');
+    out.pending.partsRunNoDuration.filter(p => p.minutes == null).forEach(() => out.missing.push('Parts-run duration'));
+    if (out.pending.lunchNoDuration.length && close.breakMinutes == null) out.missing.push('Lunch/break duration');
+    if (out.returnVisit.needed && !out.returnVisit.reason) out.missing.push('Return visit reason');
+    return out;
+  };
+
+  /* ---------------- close-out questions (only essentials) ---------------- */
+  C.closeQuestions = function (visit, now) {
+    const a = C.analyze({ ...visit, close: {} });
+    const Q = [];
+    const T = a.time;
+    const lab = a.conflicts.find(c => c.type === 'labor');
+    if (lab) Q.push({ id: 'laborChoice', type: 'choice', label: 'Labor hours don\'t match. Which is right?', help: lab.text,
+      options: [{ v: T.computedLabor, t: `${C.fmtMin(T.computedLabor)} (from your times)` }, { v: T.reportedLabor, t: `${C.fmtMin(T.reportedLabor)} (what you said)` }], allowOther: true });
+    else {
+      const lr = a.conflicts.find(c => c.type === 'labor-reports');
+      if (lr) Q.push({ id: 'laborChoice', type: 'choice', label: 'You gave two different labor totals. Which is right?', help: lr.text, options: lr.options.map(v => ({ v, t: C.fmtMin(v) })), allowOther: true });
+    }
+    const ar = a.conflicts.find(c => c.type === 'arrival');
+    if (ar) Q.push({ id: 'arrivalChoice', type: 'choice', label: 'You logged arrival twice. When did you arrive?', help: ar.text, options: ar.options.map(v => ({ v, t: C.fmtTime(v) })) });
+    if (!lab && T.computedLabor == null && T.reportedLabor == null) {
+      if (T.arrival && !T.departure) Q.push({ id: 'departure', type: 'departure', label: `You arrived at ${C.fmtTime(T.arrival)}. When did you leave?`, def: now });
+      else Q.push({ id: 'laborHours', type: 'hours', label: 'Hours on site (labor only, not drive time)?' });
+    }
+    if (a.pending.lunchNoDuration.length) Q.push({ id: 'breakMinutes', type: 'minutes', label: 'How long was your lunch/break? (minutes)' });
+    if (a.partsRuns.some(p => p.minutes == null)) Q.push({ id: 'partsRunMinutes', type: 'minutes', label: 'How long was the parts run? (minutes)' });
+    if (!a.complaint.length && !(visit.visitNumber > 1)) Q.push({ id: 'complaint', type: 'text', label: 'What was the customer\'s complaint?', optional: true });
+    if (!a.status.length) Q.push({ id: 'status', type: 'choice', label: 'Equipment status when you left?', options: [
+      { v: 'System operating normally at departure.', t: 'Running normally' },
+      { v: 'System operating at departure; follow-up recommended.', t: 'Running – needs follow-up' },
+      { v: 'System not operating at departure.', t: 'Not running' },
+      { v: 'System shut off for safety at departure.', t: 'Shut off for safety' }] });
+    Q.push({ id: 'returnVisit', type: 'return', label: 'Return visit needed?', def: a.returnVisit.needed, reason: a.returnVisit.reason, parts: a.returnVisit.parts });
+    for (const m of a.materials.filter(m => m.conflict)) Q.push({ id: 'conflict:' + m.id, type: 'choice', label: `${m.name}: which price is right?`, options: m.conflict.map(v => ({ v, t: C.money(v) })) });
+    const unk = a.materials.filter(m => m.priceStatus === 'unknown');
+    if (unk.length) Q.push({ id: 'prices', type: 'prices', label: 'Know any of these prices? Leave blank if not.', items: unk.map(m => ({ id: m.id, name: `${m.qty !== 1 || m.unit !== 'ea' ? m.qty + ' ' + (m.unit === 'ea' ? 'x' : m.unit) + ' ' : ''}${m.name}` })), optional: true });
+    for (const r of a.receipts.filter(r => r.amount != null)) if (a.materials.length) Q.push({ id: 'receipt:' + r.id, type: 'choice', label: `${r.kind === 'invoice' ? 'Invoice' : 'Receipt'} ${C.money(r.amount)}: what is it for?`, options: [
+      ...unk.map(m => ({ v: 'item:' + m.id, t: `The ${m.name}` })),
+      { v: 'covered', t: 'Parts already listed (several)' }, { v: 'separate', t: 'Other parts – add it' }] });
+    return Q;
+  };
+
+  C.applyAnswers = function (visit, ans, now) {
+    const c = { at: now, materialPrices: {}, materialConflict: {}, receiptCovered: {} };
+    if (ans.laborChoice != null && ans.laborChoice !== '') c.laborMinutes = +ans.laborChoice;
+    if (ans.laborHours != null && ans.laborHours !== '') c.laborMinutes = Math.round(parseFloat(ans.laborHours) * 60);
+    if (ans.arrivalChoice != null) c.arrivalTs = +ans.arrivalChoice;
+    if (ans.departure != null) c.departureTs = +ans.departure;
+    if (ans.breakMinutes != null && ans.breakMinutes !== '') c.breakMinutes = +ans.breakMinutes;
+    if (ans.partsRunMinutes != null && ans.partsRunMinutes !== '') c.partsRunMinutes = +ans.partsRunMinutes;
+    if (ans.complaint) c.complaint = ans.complaint;
+    if (ans.status) c.status = ans.status;
+    if (ans.returnVisit) c.returnVisit = ans.returnVisit;
+    for (const k in ans) {
+      if (k.startsWith('conflict:') && ans[k] != null) c.materialConflict[k.slice(9)] = ans[k];
+      if (k.startsWith('receipt:') && ans[k]) c.receiptCovered[k.slice(8)] = ans[k];
+    }
+    if (ans.prices) for (const id in ans.prices) if (ans.prices[id] !== '' && ans.prices[id] != null) c.materialPrices[id] = ans.prices[id];
+    return c;
+  };
+
+  /* ---------------- document generation ---------------- */
+  const uniq = arr => { const s = new Set(); return arr.filter(x => { const k = x.toLowerCase(); if (!x || s.has(k)) return false; s.add(k); return true; }); };
+  const NR = 'Not recorded';
+
+  C.buildNotes = function (visit, opts = {}) {
+    const a = C.analyze(visit, opts);
+    const T = a.time; const incomplete = visit.status !== 'closed';
+    const cust = l => uniq(l.map(x => scrubMoney(x.text)).filter(x => x && !R.money.test(normalize(x))).map(customerize));
+    const intr = l => uniq(l.map(x => tidy(x.text)));
+
+    // ---- Customer notes
+    const recs = cust(a.recommend);
+    if (a.returnVisit.needed) recs.push(a.returnVisit.reason ? `A return visit is required: ${customerize(a.returnVisit.reason).replace(/\.$/, '')}.` : 'A return visit is required to complete the work.');
+    if (a.returnVisit.needed && a.returnVisit.parts) recs.push(`Parts to be ordered: ${a.returnVisit.parts}.`);
+    const customer = [
+      { h: 'Customer complaint', lines: a.complaint.length ? cust(a.complaint) : (visit.visitNumber > 1 ? [`Return visit (visit ${visit.visitNumber}) – see previous visit notes for original complaint.`] : []) },
+      { h: 'Findings and diagnosis', lines: cust(a.findings) },
+      { h: 'Work performed', lines: cust(a.work) },
+      { h: 'Equipment status upon departure', lines: a.equipmentStatus ? [a.equipmentStatus] : [] },
+      { h: 'Recommendations and outstanding issues', lines: uniq(recs) },
+    ];
+
+    // ---- Internal notes
+    const mats = a.materials.filter(m => m.key !== 'receipt').map(m => `${m.qty !== 1 || m.unit !== 'ea' ? m.qty + ' ' + (m.unit === 'ea' ? 'x' : m.unit) + ' ' : ''}${m.name}${m.notes.includes('Customer-supplied') ? ' (customer-supplied)' : ''}`);
+    const officeActions = uniq([
+      ...intr(a.office),
+      ...a.recommend.filter(r => /quote|estimate/.test(normalize(r.text))).map(r => `Customer follow-up: ${tidy(r.text)}`),
+      ...(a.returnVisit.needed ? ['Schedule return visit.'] : []),
+      ...a.partsNeeded.map(p => `Order part: ${p.name}.`),
+      ...(a.unknownMaterials.length ? [`Price ${a.unknownMaterials.length} material item(s) with unknown cost.`] : []),
+      ...(a.receiptLines.some(l => /office/.test(l)) ? ['Reconcile receipt(s) against materials.'] : []),
+      ...(T.labor == null ? ['Confirm labor hours with technician.'] : []),
+      ...a.conflicts.filter(c => !(c.type === 'labor' && visit.close && visit.close.laborMinutes != null)).filter(c => !(c.type === 'arrival' && visit.close && visit.close.arrivalTs)).filter(c => !(c.type === 'material-price' && a.materials.find(m => m.id === c.material && m.resolved))).filter(c => !(c.type === 'labor-reports' && visit.close && visit.close.laborMinutes != null)).map(c => `Resolve: ${c.text}.`),
+      ...(incomplete ? ['Visit was not closed by technician – follow up for missing details.'] : []),
+    ]);
+    const internal = [
+      { h: 'Technical findings', lines: intr(a.findings) },
+      { h: 'Equipment information', lines: intr(a.equipment) },
+      { h: 'Diagnostic readings', lines: intr(a.readings) },
+      { h: 'Troubleshooting and repairs', lines: intr(a.work) },
+      { h: 'Materials used', lines: mats },
+      { h: 'Complications', lines: intr(a.complications) },
+      { h: 'Outstanding work', lines: a.returnVisit.needed ? uniq([...intr(a.returnLines), ...(a.returnVisit.reason && !a.returnLines.length ? [tidy(a.returnVisit.reason)] : []), ...(a.returnVisit.parts ? [`Parts needed: ${a.returnVisit.parts}.`] : [])]) : [] },
+      { h: 'Required office actions', lines: officeActions.length ? officeActions : ['None'] },
+    ];
+    // keep the copy-paste short: drop empty internal headings, but say what was not recorded
+    const keep = ['Technical findings', 'Required office actions'];
+    const empty = internal.filter(x => !x.lines.length && !keep.includes(x.h)).map(x => x.h);
+    for (let i = internal.length - 1; i >= 0; i--) if (!internal[i].lines.length && !keep.includes(internal[i].h)) internal.splice(i, 1);
+    if (empty.length) internal.push({ h: 'Not recorded', lines: [empty.join(', ')] });
+    const extra = intr([...a.internalOnly, ...a.other]);
+    if (extra.length) internal.push({ h: 'Other technician notes', lines: extra });
+    const photoCount = a.photos.length; const recCount = a.receipts.length;
+    if (photoCount || recCount) internal.push({ h: 'Attachments', lines: [`${photoCount} photo(s), ${recCount} receipt/invoice image(s) attached in the app.`] });
+    if (a.edited.length) internal.push({ h: 'Corrections', lines: a.edited.map(e => `Entry from ${C.fmtTime(e.ts)} was corrected by technician (original preserved in record).`) });
+
+    // ---- Billing notes
+    const matLines = a.materials.map(m => {
+      const q = m.qty !== 1 || m.unit !== 'ea' ? `${m.qty} ${m.unit === 'ea' ? 'x' : m.unit} ` : '';
+      let price;
+      if (m.conflict && !m.resolved) price = `CONFLICT ${m.conflict.map(C.money).join(' vs ')} – Office Review Required`;
+      else if (m.priceStatus === 'customer') price = 'Customer-supplied (no cost)';
+      else if (m.priceStatus === 'known') price = C.money(m.cost) + (m.unitPrice ? ` (${C.money(m.unitPrice)} each)` : '');
+      else price = UNKNOWN;
+      return `${q}${m.name} — ${price}`;
+    });
+    const exc = uniq([
+      ...a.exceptions,
+      ...(a.unknownMaterials.length ? [`${a.unknownMaterials.length} material item(s) with cost ${UNKNOWN} (listed above).`] : []),
+      ...(T.labor == null ? ['Labor hours missing or unresolved – do not bill labor until confirmed.'] : []),
+      ...(visit.close && visit.close.laborMinutes != null && a.conflicts.some(c => c.type === 'labor') ? [`Labor conflict resolved by technician at close (${C.fmtMin(visit.close.laborMinutes)}). Original statements kept in record.`] : []),
+      ...(incomplete ? ['Record INCOMPLETE – technician did not close the visit.'] : []),
+    ]);
+    const travelLines = [
+      ...a.travel.map(x => `Drive${x.total ? ' (stated total)' : ''}: ${C.fmtMin(x.minutes)} – logged ${C.fmtTime(x.ts)}`),
+      ...a.partsRuns.map(p => `Parts run: ${p.minutes != null ? C.fmtMin(p.minutes) : 'duration not recorded'}${p.from && p.to ? ` (${C.fmtTime(p.from)}–${C.fmtTime(p.to)})` : ''}`),
+    ];
+    const billing = [
+      { h: 'Work time on site', lines: [T.labor != null ? `${C.fmtMin(T.labor)} — ${T.laborSource}` : `${UNKNOWN.replace('Unknown', 'Missing')} (${T.laborSource})`] },
+      { h: 'Travel time (separate from work time)', lines: travelLines.length ? travelLines : [NR] },
+      { h: 'Non-billable time', lines: T.breakMinutes ? [`${T.breakMinutes} min (lunch/break)`] : ['None recorded'] },
+      { h: 'Material cost breakdown', lines: matLines.length ? matLines : ['No materials recorded'] },
+      { h: 'Unknown material costs', lines: a.unknownMaterials.length ? a.unknownMaterials.map(m => `${m.name} — ${UNKNOWN}`) : ['None'] },
+      { h: 'Receipts / invoices', lines: a.receiptLines.length ? a.receiptLines : ['None attached'] },
+      { h: 'Billing exceptions', lines: exc.length ? exc : ['None'] },
+    ];
+
+    // ---- attention items for office report
+    const attention = [];
+    if (T.labor == null) attention.push({ cat: 'Missing hours', text: T.laborSource.startsWith('CONFLICT') ? 'Labor hours conflict unresolved' : 'No labor hours recorded' });
+    a.unknownMaterials.forEach(m => attention.push({ cat: 'Unknown material costs', text: `${m.qty !== 1 || m.unit !== 'ea' ? m.qty + ' ' + (m.unit === 'ea' ? 'x' : m.unit) + ' ' : ''}${m.name}` }));
+    if (incomplete) attention.push({ cat: 'Incomplete notes', text: 'Visit not closed. Missing: ' + (a.missing.join(', ') || 'technician confirmation') });
+    else if (a.missing.length) attention.push({ cat: 'Incomplete notes', text: 'Missing: ' + a.missing.join(', ') });
+    if (a.returnVisit.needed) attention.push({ cat: 'Required return visits', text: a.returnVisit.reason ? tidy(a.returnVisit.reason) : 'Return visit required' });
+    a.partsNeeded.forEach(p => attention.push({ cat: 'Parts requiring ordering', text: p.name }));
+    if (a.returnVisit.needed && a.returnVisit.parts && !a.partsNeeded.length) attention.push({ cat: 'Parts requiring ordering', text: a.returnVisit.parts });
+    a.recommend.filter(r => /quote|estimate|call|follow|told/.test(normalize(r.text))).forEach(r => attention.push({ cat: 'Customer follow-ups', text: tidy(r.text) }));
+    a.office.filter(o => /call (the )?(customer|homeowner|back)|callback|follow up/.test(normalize(o.text))).forEach(r => attention.push({ cat: 'Customer follow-ups', text: tidy(r.text) }));
+    const resolved = c => (c.type === 'labor' || c.type === 'labor-reports') && visit.close && visit.close.laborMinutes != null || c.type === 'arrival' && visit.close && visit.close.arrivalTs || (c.type === 'material-price' && a.materials.find(m => m.id === c.material && m.resolved));
+    a.conflicts.forEach(c => attention.push({ cat: 'Conflicting information', text: c.text + (resolved(c) ? ' (resolved by technician at close)' : '') }));
+    a.receiptLines.filter(l => /office/.test(l)).forEach(l => attention.push({ cat: 'Billing exceptions', text: l }));
+
+    const nextAction = uniq([
+      ...(incomplete ? ['Contact technician to complete record'] : []),
+      ...(a.returnVisit.needed ? ['Schedule return visit'] : []),
+      ...(a.partsNeeded.length || (a.returnVisit.needed && a.returnVisit.parts) ? ['Order parts'] : []),
+      ...(a.unknownMaterials.length ? ['Price unknown materials'] : []),
+      ...(T.labor == null ? ['Confirm labor hours'] : []),
+      ...(a.conflicts.some(c => !resolved(c)) ? ['Resolve conflicting information'] : []),
+      ...(a.receiptLines.some(l => /office/.test(l)) ? ['Reconcile receipts'] : []),
+    ]);
+    if (!nextAction.length) nextAction.push('Review and enter into Service Fusion');
+
+    const res = { visit, analysis: a, customer, internal, billing, attention, nextAction, incomplete, returnNeeded: a.returnVisit.needed, billingExceptionCount: exc.length };
+    res.text = C.toText(res);
+    return res;
+  };
+
+  C.sectionText = function (title, secs) {
+    let s = `${title.toUpperCase()}\n`;
+    for (const sec of secs) {
+      s += `\n${sec.h}:\n`;
+      s += (sec.lines.length ? sec.lines.map(l => `- ${l}`).join('\n') : `- ${NR}`) + '\n';
+    }
+    return s.trim();
+  };
+  C.headerText = function (v) {
+    return [`Job #${v.jobNumber || '(none)'} — ${v.customer || 'Customer not entered'}`, v.address || '', `Visit ${v.visitNumber || 1} · ${C.fmtDate(v.startedAt)} · Tech: ${v.tech || '—'}`].filter(Boolean).join('\n');
+  };
+  C.toText = function (r) {
+    return [C.headerText(r.visit), r.incomplete ? '*** INCOMPLETE RECORD – visit not closed by technician ***' : '', C.sectionText('Customer Notes', r.customer), C.sectionText('Internal Notes', r.internal), C.sectionText('Billing Notes', r.billing)].filter(Boolean).join('\n\n');
+  };
+
+  /* ---------------- daily report model ---------------- */
+  C.dailyReport = function (visits, dayKey) {
+    const list = visits.filter(v => C.dayKey(v.startedAt) === dayKey && !v.discarded);
+    const recs = list.map(v => C.buildNotes(v));
+    recs.sort((x, y) => (x.visit.tech || '').localeCompare(y.visit.tech || '') || String(x.visit.jobNumber).localeCompare(String(y.visit.jobNumber)) || (x.visit.visitNumber || 1) - (y.visit.visitNumber || 1));
+    const att = {};
+    const cats = ['Missing hours', 'Unknown material costs', 'Incomplete notes', 'Required return visits', 'Parts requiring ordering', 'Customer follow-ups', 'Conflicting information', 'Billing exceptions'];
+    cats.forEach(c => att[c] = []);
+    recs.forEach(r => r.attention.forEach(x => att[x.cat].push({ ...x, job: r.visit.jobNumber, customer: r.visit.customer, tech: r.visit.tech, visitNumber: r.visit.visitNumber })));
+    const summary = {
+      total: recs.length,
+      completed: recs.filter(r => !r.incomplete).length,
+      incomplete: recs.filter(r => r.incomplete).length,
+      returns: recs.filter(r => r.returnNeeded).length,
+      exceptions: recs.filter(r => r.billing.find(b => b.h === 'Billing exceptions').lines[0] !== 'None').length,
+      techs: [...new Set(recs.map(r => r.visit.tech))],
+    };
+    return { dayKey, summary, attention: att, cats, records: recs };
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = C; else root.LHC = C;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+const C = window.LHC;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'lhvac_notes_v1';
+const OKEY = 'lhvac_office_v1';
+const OFFICE_EMAIL = 'sgold@lhvac.com';
+const now = () => (window.__NOW ? window.__NOW() : Date.now());
+
+/* ---------- storage (auto-save on every change) ---------- */
+let S = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || { tech:'', visits:[], active:null }; } catch(e){ return { tech:'', visits:[], active:null, memoryOnly:true }; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast('⚠️ Could not save on this device (storage full or blocked).'); } }
+// photos live in IndexedDB (too big for localStorage)
+let dbp = null;
+function db(){ if (dbp) return dbp; dbp = new Promise((res, rej) => { try { const r = indexedDB.open('lhvac', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } }); return dbp; }
+const memPhotos = {};
+async function putPhoto(id, data){ memPhotos[id] = data; try { const d = await db(); await new Promise((res, rej) => { const tx = d.transaction('photos','readwrite'); tx.objectStore('photos').put(data, id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch(e){} }
+async function getPhoto(id){ if (memPhotos[id]) return memPhotos[id]; try { const d = await db(); return await new Promise(res => { const r = d.transaction('photos').objectStore('photos').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch(e){ return null; } }
+
+/* ---------- helpers ---------- */
+function toast(msg, ms = 2200){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+const visit = id => S.visits.find(v => v.id === id);
+const todayKey = () => C.dayKey(now());
+function statusChip(v){
+  if (v.status === 'closed') return `<span class="chip closed">Closed</span>`;
+  if (C.dayKey(v.startedAt) < todayKey()) return `<span class="chip inc">Not closed</span>`;
+  return `<span class="chip open">Open</span>`;
+}
+async function copyText(txt){
+  try { await navigator.clipboard.writeText(txt); toast('Copied – paste into Service Fusion'); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch(_){ toast('Select the text and copy it'); } ta.remove(); }
+}
+function compress(file, max = 1280, q = 0.7){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', q)); }; img.onerror = rej; img.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- router ---------- */
+let view = { name: 'home' }; let booted = false;
+function go(name, extra = {}){ view = { name, ...extra }; render(); window.scrollTo(0, 0); }
+function render(){
+  if (location.hash === '#office' && view.name !== 'office') view = { name: 'office' };
+  if (!S.tech && view.name !== 'office') return renderSetup();
+  if (!booted && view.name === 'home' && S.active && visit(S.active) && visit(S.active).status !== 'closed') view = { name: 'visit', id: S.active };
+  booted = true;
+  ({ home: renderHome, start: renderStart, visit: renderVisit, notes: renderNotes, office: renderOffice, settings: renderSettings })[view.name]();
+}
+
+/* ---------- first run ---------- */
+function renderSetup(){
+  $('#app').innerHTML = `<header class="bar"><h1>Liberty HVAC<small>Service Notes</small></h1></header>
+  <main><div class="card"><h2 style="margin-top:0">Welcome</h2><p class="muted">One-time setup. Your name goes on every service record you create on this phone.</p>
+  <label class="f">Your name</label><input class="t" id="tn" autocomplete="name" placeholder="e.g. Dave Morgan">
+  <div style="height:14px"></div><button class="big" id="go">Continue</button></div>
+  <p class="muted" style="text-align:center">Office staff: <button class="linkbtn" id="off">open the daily office report</button></p></main>`;
+  $('#go').onclick = () => { const n = $('#tn').value.trim(); if (!n) return toast('Enter your name'); S.tech = n; save(); go('home'); };
+  $('#off').onclick = () => { location.hash = '#office'; go('office'); };
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const tk = todayKey();
+  const today = S.visits.filter(v => C.dayKey(v.startedAt) === tk).sort((a, b) => b.startedAt - a.startedAt);
+  const stale = S.visits.filter(v => v.status !== 'closed' && C.dayKey(v.startedAt) < tk);
+  $('#app').innerHTML = `<header class="bar"><h1>Liberty HVAC<small>${esc(S.tech)} · ${esc(C.fmtDate(now()))}</small></h1><button class="hbtn" id="set">⚙︎</button></header>
+  <main>
+    ${stale.map(v => `<div class="warn">Not closed: Job #${esc(v.jobNumber || '—')} ${esc(v.customer || '')} (${esc(C.fmtDate(v.startedAt))}). It is marked incomplete for the office. <button class="linkbtn" data-open="${v.id}">Close it now →</button></div>`).join('')}
+    ${window.self !== window.top ? '<div class="note"><b>Preview mode.</b> Typing, photos from the gallery, close-out and notes all work here. Microphone button, “Send to office” file, and Print/PDF need the app opened from its own web address (see setup guide).</div>' : ''}
+    <button class="big" id="start">＋ Start a visit</button>
+    <div style="height:12px"></div>
+    <div class="card"><b>Today</b>
+      ${today.length ? `<div class="list">${today.map(v => `<div class="it" data-open="${v.id}"><div class="grow"><b>#${esc(v.jobNumber || '—')} · ${esc(v.customer || 'No name')}</b><span class="muted">Visit ${v.visitNumber} · ${esc(C.fmtTime(v.startedAt))} · ${esc(v.description || v.address || '')}</span></div>${statusChip(v)}</div>`).join('')}</div>` : `<p class="muted">No visits yet today.</p>`}
+    </div>
+    <button class="big alt" id="send">Send today's notes to office</button>
+    <p class="muted" style="text-align:center">Email the file to <b>${esc(OFFICE_EMAIL)}</b> <button class="linkbtn" id="cpe">Copy address</button><br><button class="linkbtn" id="off">Office report</button></p>
+  </main>`;
+  $('#start').onclick = () => go('start');
+  $('#set').onclick = () => go('settings');
+  $('#send').onclick = sendToOffice;
+  $('#cpe').onclick = () => copyText(OFFICE_EMAIL);
+  $('#off').onclick = () => { location.hash = '#office'; go('office'); };
+  document.querySelectorAll('[data-open]').forEach(el => el.onclick = () => { const v = visit(el.dataset.open); if (v.status === 'closed') go('notes', { id: v.id }); else { S.active = v.id; save(); go('visit', { id: v.id }); } });
+}
+
+/* ---------- start / identify visit ---------- */
+function renderStart(){
+  const jobs = {};
+  S.visits.forEach(v => { const k = (v.jobNumber || '') + '|' + (v.customer || ''); if (!jobs[k] || jobs[k].startedAt < v.startedAt) jobs[k] = v; });
+  const jobList = Object.values(jobs).sort((a, b) => b.startedAt - a.startedAt);
+  $('#app').innerHTML = `<header class="bar"><button class="hbtn" id="back">‹</button><h1>Start a visit</h1></header>
+  <main>
+    ${jobList.length ? `<div class="card"><label class="f" style="margin-top:0">Find a job you've been to (last 4 of job #, name, address…)</label><input class="t" id="q" placeholder="Search" autocomplete="off"><div class="list" id="res"></div></div>` : ''}
+    <div class="card"><b>New visit</b>
+      <label class="f">Service Fusion job # (last 4 is fine)</label><input class="t" id="job" inputmode="numeric" autocomplete="off">
+      <label class="f">Customer name</label><input class="t" id="cust" autocomplete="off">
+      <label class="f">Address <span class="muted">(optional)</span></label><input class="t" id="addr" autocomplete="off">
+      <label class="f">Job description <span class="muted">(optional)</span></label><input class="t" id="desc" autocomplete="off" placeholder="e.g. No heat">
+      <div style="height:14px"></div><button class="big green" id="go">Start visit</button>
+      <p class="muted">Only job # <i>or</i> customer name is required. Everything else can be said during the visit.</p></div>
+  </main>`;
+  $('#back').onclick = () => go('home');
+  const showRes = () => {
+    const q = ($('#q').value || '').toLowerCase().trim(); const el = $('#res');
+    const hits = jobList.filter(v => !q || [v.jobNumber, v.customer, v.address, v.description].some(x => String(x || '').toLowerCase().includes(q))).slice(0, 6);
+    el.innerHTML = hits.map(v => `<div class="it" data-pick="${v.id}"><div class="grow"><b>#${esc(v.jobNumber || '—')} · ${esc(v.customer || '')}</b><span class="muted">${esc(v.address || v.description || '')} · last visit ${esc(C.fmtDate(v.startedAt))}</span></div><span class="chip">Next visit</span></div>`).join('') || `<p class="muted">No match on this phone – fill in the new visit below.</p>`;
+    el.querySelectorAll('[data-pick]').forEach(x => x.onclick = () => { const v = visit(x.dataset.pick); $('#job').value = v.jobNumber || ''; $('#cust').value = v.customer || ''; $('#addr').value = v.address || ''; $('#desc').value = v.description || ''; $('#go').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  };
+  if ($('#q')) { $('#q').oninput = showRes; showRes(); }
+  $('#go').onclick = () => {
+    const job = $('#job').value.trim(), cust = $('#cust').value.trim();
+    if (!job && !cust) return toast('Enter the job # or customer name');
+    const prior = S.visits.filter(v => job ? v.jobNumber === job : (v.customer || '').toLowerCase() === cust.toLowerCase());
+    const v = { id: C.uid(), jobNumber: job, customer: cust, address: $('#addr').value.trim(), description: $('#desc').value.trim(), tech: S.tech,
+      visitNumber: prior.length + 1, startedAt: now(), status: 'open', entries: [], close: null };
+    S.visits.push(v); S.active = v.id; save(); go('visit', { id: v.id });
+  };
+}
+
+/* ---------- visit (the main screen) ---------- */
+let rec = null;
+function renderVisit(){
+  const v = visit(view.id); if (!v) return go('home');
+  const a = C.analyze(v);
+  const quick = [];
+  if (!a.arrivals.length) quick.push('Just got here');
+  else if (!a.departures.length) quick.push('Leaving now');
+  $('#app').innerHTML = `<header class="bar"><button class="hbtn" id="back">‹</button><h1>#${esc(v.jobNumber || '—')} · ${esc(v.customer || '')}<small>Visit ${v.visitNumber}${v.address ? ' · ' + esc(v.address) : ''}</small></h1><button class="hbtn close" id="close">Close visit</button></header>
+  <div class="feed" id="feed">
+    ${v.entries.length ? '' : `<div class="note"><b>Just talk or type as you work.</b> Examples: "Just got here", "Customer says no heat", "Replaced the capacitor, $28", "Need to order a blower motor", "Took a 30 minute lunch", "Leaving now". Tap 📷 for photos and receipts. Tap <b>Close visit</b> when done.</div>`}
+    ${v.entries.map(entryHtml).join('')}
+  </div>
+  ${quick.length ? `<div class="quick">${quick.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+  <div class="composer">
+    <button class="cbtn" id="cam" aria-label="Add photo">📷</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <textarea id="txt" rows="1" placeholder="Type or speak…"></textarea>
+    ${(window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="cbtn" id="mic" aria-label="Speak">🎤</button>` : ''}
+    <button class="cbtn send" id="send" aria-label="Save">➤</button>
+  </div>`;
+  $('#back').onclick = () => { S.active = v.id; save(); view = { name: 'home' }; renderHome(); };
+  $('#close').onclick = () => openClose(v);
+  const ta = $('#txt');
+  const draftKey = 'draft_' + v.id; ta.value = sessionStorage.getItem(draftKey) || '';
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight) + 'px'; sessionStorage.setItem(draftKey, ta.value); };
+  $('#send').onclick = () => { addText(v, ta.value); ta.value = ''; sessionStorage.removeItem(draftKey); };
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => addText(v, b.dataset.q + '.'));
+  $('#cam').onclick = () => $('#file').click();
+  $('#file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const data = await compress(f); const id = C.uid(); await putPhoto(id, data); v.entries.push({ id, ts: now(), type: 'photo', kind: 'photo', text: '', amount: null }); save(); renderVisit(); scrollFeed(); }
+    catch(err){ toast('Could not read that photo'); }
+  };
+  if ($('#mic')) $('#mic').onclick = () => toggleMic(ta);
+  v.entries.forEach(en => { if (en.type === 'photo') getPhoto(en.id).then(d => { const im = document.getElementById('img_' + en.id); if (im && d) im.src = d; }); });
+  document.querySelectorAll('[data-edit]').forEach(el => el.onclick = () => editEntry(v, el.dataset.edit));
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [id, k] = b.dataset.kind.split(':'); const en = v.entries.find(x => x.id === id); en.kind = k; save(); renderVisit(); });
+  document.querySelectorAll('[data-amt]').forEach(inp => { inp.onclick = ev => ev.stopPropagation(); inp.onchange = () => { const en = v.entries.find(x => x.id === inp.dataset.amt); const val = parseFloat(inp.value.replace(/[$,]/g, '')); en.amount = isFinite(val) ? val : null; en.amountSource = 'typed'; save(); toast('Saved'); }; });
+  document.querySelectorAll('[data-ocr]').forEach(b => b.onclick = ev => { ev.stopPropagation(); runOcr(v, b.dataset.ocr, b); });
+  scrollFeed();
+}
+function scrollFeed(){ setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 30); }
+function entryHtml(e){
+  const meta = `${C.fmtTime(e.ts)}${e.history && e.history.length ? ' · edited' : ''}${e.deleted ? ' · removed' : ''}`;
+  if (e.type === 'photo') {
+    const isR = e.kind === 'receipt' || e.kind === 'invoice';
+    return `<div class="msg ${e.deleted ? 'del' : ''}" data-edit="${e.id}"><div class="meta">${meta}</div><img id="img_${e.id}" alt="photo">
+      ${e.text ? `<div>${esc(e.text)}</div>` : ''}
+      <div class="kinds">${['photo', 'receipt', 'invoice'].map(k => `<button data-kind="${e.id}:${k}" class="${e.kind === k ? 'on' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
+      ${isR ? `<div class="row" style="margin-top:8px"><input class="t" style="padding:8px" data-amt="${e.id}" inputmode="decimal" placeholder="Total $ (if known)" value="${e.amount != null ? e.amount : ''}"><button class="copy" data-ocr="${e.id}">Read total</button></div>${e.amountSource === 'ocr' ? '<div class="muted">Read from photo – check it matches the receipt.</div>' : ''}` : ''}</div>`;
+  }
+  return `<div class="msg ${e.deleted ? 'del' : ''}" data-edit="${e.id}"><div class="meta">${meta}</div>${esc(e.text)}</div>`;
+}
+function addText(v, text){
+  text = (text || '').trim(); if (!text) return;
+  const last = v.entries[v.entries.length - 1];
+  if (last && last.text === text && now() - last.ts < 15000) return toast('Already saved');
+  v.entries.push({ id: C.uid(), ts: now(), type: 'text', text }); save(); renderVisit();
+}
+function editEntry(v, id){
+  const e = v.entries.find(x => x.id === id);
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.innerHTML = `<div class="in"><b>Correct this entry</b><p class="muted">Saved at ${esc(C.fmtTime(e.ts))}. The original stays in the record.</p>
+    <textarea class="t" id="et" rows="4" placeholder="${e.type === 'photo' ? 'Caption (optional)' : ''}">${esc(e.text)}</textarea>
+    <div class="row" style="margin-top:12px"><button class="big" id="es">Save</button></div>
+    <div class="row" style="margin-top:8px"><button class="big alt" id="ed">${e.deleted ? 'Restore' : 'Remove'}</button><button class="big alt" id="ec">Cancel</button></div>
+    ${e.history && e.history.length ? `<p class="muted">Earlier versions: ${e.history.map(h => '“' + esc(h.text) + '”').join(', ')}</p>` : ''}</div>`;
+  document.body.appendChild(sh);
+  const done = () => { sh.remove(); renderVisit(); };
+  sh.querySelector('#es').onclick = () => { const t = sh.querySelector('#et').value.trim(); if (t !== e.text) { (e.history = e.history || []).push({ text: e.text, editedAt: now() }); e.text = t; save(); } done(); };
+  sh.querySelector('#ed').onclick = () => { e.deleted = !e.deleted; (e.history = e.history || []).push({ text: e.text, editedAt: now(), action: e.deleted ? 'removed' : 'restored' }); save(); done(); };
+  sh.querySelector('#ec').onclick = () => sh.remove();
+}
+function toggleMic(ta){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const btn = $('#mic');
+  if (rec) { rec.stop(); return; }
+  try {
+    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+    const base = ta.value ? ta.value.trim() + ' ' : '';
+    rec.onresult = ev => { let s = ''; for (let i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; ta.value = base + s; ta.oninput(); };
+    rec.onerror = ev => { toast(ev.error === 'not-allowed' ? 'Microphone blocked – use the keyboard 🎤 instead' : 'Voice stopped – use the keyboard 🎤 if needed'); };
+    rec.onend = () => { rec = null; btn && btn.classList.remove('rec'); };
+    rec.start(); btn.classList.add('rec');
+  } catch(e){ rec = null; toast('Voice not available here – use the keyboard 🎤'); }
+}
+async function runOcr(v, id, btn){
+  const e = v.entries.find(x => x.id === id); const data = await getPhoto(id); if (!data) return;
+  btn.textContent = 'Reading…'; btn.disabled = true;
+  try {
+    if (!window.Tesseract) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const w = await Tesseract.createWorker('eng'); await w.setParameters({ tessedit_pageseg_mode: '6' });
+    const { data: { text } } = await w.recognize(data); await w.terminate();
+    const p = C.parseReceiptText(text); e.ocr = text;
+    if (p.total != null) { e.amount = p.total; e.amountSource = 'ocr'; e.vendor = e.vendor || p.vendor; toast(`Read total ${C.money(p.total)} – please check it`); }
+    else toast('Could not find a total – type it in, or leave it for the office');
+    save(); renderVisit();
+  } catch(err){ btn.textContent = 'Read total'; btn.disabled = false; toast('Receipt reading needs internet – type the total or leave it blank'); }
+}
+
+/* ---------- close-out ---------- */
+function openClose(v){
+  const Q = C.closeQuestions(v, now()); const ans = {};
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  const qh = q => {
+    let h = `<div class="q" data-q="${esc(q.id)}"><div class="lbl">${esc(q.label)}</div>${q.help ? `<div class="help">${esc(q.help)}</div>` : ''}`;
+    if (q.type === 'choice') h += `<div class="opts">${q.options.map((o, i) => `<button data-c="${i}">${esc(o.t)}</button>`).join('')}</div>${q.allowOther ? `<input class="t" style="margin-top:8px" data-other inputmode="decimal" placeholder="Something else – hours (e.g. 1.5)">` : ''}`;
+    if (q.type === 'hours') h += `<div class="opts">${[0.5, 1, 1.5, 2, 3].map(x => `<button data-h="${x}">${x} h</button>`).join('')}</div><input class="t" style="margin-top:8px" data-hours inputmode="decimal" placeholder="Or type hours (e.g. 2.25)">`;
+    if (q.type === 'minutes') h += `<div class="opts">${[15, 20, 30, 45, 60].map(x => `<button data-m="${x}">${x} min</button>`).join('')}</div>`;
+    if (q.type === 'departure') h += `<div class="opts"><button data-dep="now">Just now (${esc(C.fmtTime(q.def))})</button></div><input class="t" style="margin-top:8px" type="time" data-deptime>`;
+    if (q.type === 'text') h += `<input class="t" data-text placeholder="Optional">`;
+    if (q.type === 'return') h += `<div class="opts"><button data-r="1" class="${q.def ? 'on' : ''}">Yes</button><button data-r="0" class="${q.def ? '' : 'on'}">No</button></div>
+      <div data-rbox style="${q.def ? '' : 'display:none'}"><label class="f">Why? What's left?</label><input class="t" data-rr value="${esc(q.reason)}"><label class="f">Parts needed</label><input class="t" data-rp value="${esc(q.parts)}"></div>`;
+    if (q.type === 'prices') h += q.items.map(it => `<div class="row" style="margin-top:6px"><span style="flex:1">${esc(it.name)}</span><input class="t" style="width:120px" inputmode="decimal" data-price="${esc(it.id)}" placeholder="$ unknown"></div>`).join('');
+    return h + '</div>';
+  };
+  sh.innerHTML = `<div class="in"><b style="font-size:19px">Close visit</b><p class="muted">Just a few things before the notes are made. Skip anything you don't know – it will be flagged for the office, never guessed.</p>${Q.map(qh).join('')}
+    <div style="height:10px"></div><button class="big green" id="fin">Finish & make notes</button><div style="height:8px"></div><button class="big alt" id="cx">Keep working</button></div>`;
+  document.body.appendChild(sh);
+  const rv = Q.find(q => q.type === 'return'); ans.returnVisit = { needed: !!rv.def, reason: rv.reason, parts: rv.parts };
+  sh.querySelectorAll('.q').forEach(div => {
+    const q = Q.find(x => x.id === div.dataset.q);
+    const pick = (btn) => { div.querySelectorAll('.opts button').forEach(b => b.classList.remove('on')); btn && btn.classList.add('on'); };
+    div.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { pick(b); ans[q.id] = q.options[+b.dataset.c].v; if (q.allowOther) div.querySelector('[data-other]').value = ''; });
+    const oth = div.querySelector('[data-other]'); if (oth) oth.oninput = () => { pick(null); const h = parseFloat(oth.value); ans[q.id] = isFinite(h) ? Math.round(h * 60) : undefined; };
+    div.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { pick(b); ans.laborHours = b.dataset.h; div.querySelector('[data-hours]').value = ''; });
+    const hi = div.querySelector('[data-hours]'); if (hi) hi.oninput = () => { pick(null); ans.laborHours = hi.value; };
+    div.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pick(b); ans[q.id] = b.dataset.m; });
+    const dn = div.querySelector('[data-dep]'); if (dn) dn.onclick = () => { pick(dn); ans.departure = q.def; div.querySelector('[data-deptime]').value = ''; };
+    const dt = div.querySelector('[data-deptime]'); if (dt) dt.onchange = () => { pick(null); const [h, m] = dt.value.split(':'); const d = new Date(now()); d.setHours(+h, +m, 0, 0); ans.departure = d.getTime(); };
+    const tx = div.querySelector('[data-text]'); if (tx) tx.oninput = () => { ans[q.id] = tx.value.trim(); };
+    div.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { pick(b); ans.returnVisit.needed = b.dataset.r === '1'; div.querySelector('[data-rbox]').style.display = ans.returnVisit.needed ? '' : 'none'; });
+    const rr = div.querySelector('[data-rr]'); if (rr) rr.oninput = () => ans.returnVisit.reason = rr.value;
+    const rp = div.querySelector('[data-rp]'); if (rp) rp.oninput = () => ans.returnVisit.parts = rp.value;
+    div.querySelectorAll('[data-price]').forEach(i => i.oninput = () => { ans.prices = ans.prices || {}; ans.prices[i.dataset.price] = i.value.replace(/[$,]/g, ''); });
+  });
+  sh.querySelector('#cx').onclick = () => sh.remove();
+  sh.querySelector('#fin').onclick = () => {
+    if (v.close) (v.closeHistory = v.closeHistory || []).push(v.close);
+    v.close = C.applyAnswers(v, ans, now()); v.status = 'closed'; v.closedAt = now();
+    if (S.active === v.id) S.active = null; save(); sh.remove(); go('notes', { id: v.id });
+  };
+}
+
+/* ---------- notes (copy into Service Fusion) ---------- */
+function renderNotes(){
+  const v = visit(view.id); if (!v) return go('home');
+  const r = C.buildNotes(v);
+  const att = r.attention.filter(x => x.cat !== 'Billing exceptions');
+  const sec = (title, secs, key) => `<div class="card nsec"><h3>${title}<button class="copy" data-copy="${key}">Copy</button></h3><pre>${esc(C.sectionText(title, secs))}</pre></div>`;
+  $('#app').innerHTML = `<header class="bar"><button class="hbtn" id="back">‹</button><h1>#${esc(v.jobNumber || '—')} · ${esc(v.customer || '')}<small>Visit ${v.visitNumber} · ${v.status === 'closed' ? 'Closed ' + esc(C.fmtTime(v.closedAt)) : 'Open'}</small></h1></header>
+  <main>
+    ${r.incomplete ? '<div class="warn">This visit is not closed – notes are incomplete.</div>' : ''}
+    ${att.length ? `<div class="note"><b>Flagged for the office:</b><br>${att.map(x => '• ' + esc(x.cat) + ': ' + esc(x.text)).join('<br>')}</div>` : ''}
+    <button class="big" data-copy="all">Copy all notes</button><div style="height:12px"></div>
+    ${sec('Customer Notes', r.customer, 'customer')}${sec('Internal Notes', r.internal, 'internal')}${sec('Billing Notes', r.billing, 'billing')}
+    <button class="big alt" id="reopen">Reopen to add or correct</button><div style="height:8px"></div>
+    <button class="big alt" id="home">Done</button>
+  </main>`;
+  const texts = { all: r.text, customer: C.sectionText('Customer Notes', r.customer), internal: C.sectionText('Internal Notes', r.internal), billing: C.sectionText('Billing Notes', r.billing) };
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copyText(texts[b.dataset.copy]));
+  $('#back').onclick = $('#home').onclick = () => go('home');
+  $('#reopen').onclick = () => { v.status = 'open'; S.active = v.id; save(); go('visit', { id: v.id }); };
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $('#app').innerHTML = `<header class="bar"><button class="hbtn" id="back">‹</button><h1>Settings</h1></header><main>
+    <div class="card"><label class="f" style="margin-top:0">Your name</label><input class="t" id="tn" value="${esc(S.tech)}"><div style="height:10px"></div><button class="big" id="sv">Save</button></div>
+    <div class="card"><b>Records on this phone</b><p class="muted">${S.visits.length} visit(s) saved on this device only. Nothing is uploaded anywhere unless you send it to the office.</p>
+    <button class="big alt" id="exp">Back up all records (file)</button></div>
+    <div class="card"><b>Add to home screen</b><p class="muted">iPhone: Safari ▸ Share ▸ "Add to Home Screen".<br>Android: Chrome ▸ ⋮ ▸ "Add to Home screen" / "Install app".</p></div>
+  </main>`;
+  $('#back').onclick = () => go('home');
+  $('#sv').onclick = () => { S.tech = $('#tn').value.trim() || S.tech; save(); toast('Saved'); go('home'); };
+  $('#exp').onclick = () => exportVisits(S.visits, 'backup');
+}
+
+/* ---------- send to office (file via share sheet / download) ---------- */
+async function exportVisits(list, label){
+  const photos = {};
+  for (const v of list) for (const e of v.entries) if (e.type === 'photo' && !e.deleted) { const d = await getPhoto(e.id); if (d) photos[e.id] = d; }
+  const payload = { app: 'liberty-hvac-notes', version: 1, tech: S.tech, exportedAt: now(), visits: list, photos };
+  const name = `Liberty-notes-${label}-${S.tech.replace(/[^a-z0-9]+/gi, '-')}.json`;
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  try {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Liberty HVAC service notes', text: `Service notes from ${S.tech} – send to ${OFFICE_EMAIL}` }); toast(`Send it to ${OFFICE_EMAIL}`, 3500); return; }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`File saved – email it to ${OFFICE_EMAIL}`, 4000);
+}
+function sendToOffice(){
+  const tk = todayKey(); const list = S.visits.filter(v => C.dayKey(v.startedAt) === tk || (v.status !== 'closed'));
+  if (!list.length) return toast('No visits today');
+  const open = list.filter(v => v.status !== 'closed').length;
+  if (!open) return exportVisits(list, tk);
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.innerHTML = `<div class="in"><b>${open} visit(s) not closed yet</b><p class="muted">They will be sent marked INCOMPLETE so the office knows what's missing.</p><button class="big" id="ys">Send anyway</button><div style="height:8px"></div><button class="big alt" id="no">Cancel</button></div>`;
+  document.body.appendChild(sh);
+  sh.querySelector('#ys').onclick = () => { sh.remove(); exportVisits(list, tk); };
+  sh.querySelector('#no').onclick = () => sh.remove();
+}
+
+/* ---------- office report ---------- */
+let OFF = (() => { try { return JSON.parse(localStorage.getItem(OKEY)) || { visits: [] }; } catch(e){ return { visits: [] }; } })();
+function saveOff(){ try { localStorage.setItem(OKEY, JSON.stringify(OFF)); } catch(e){ toast('Report data too large to keep after refresh – it is still shown now.'); } }
+function officeVisits(includePhone){
+  const map = {}; OFF.visits.forEach(v => map[v.id] = v);
+  if (includePhone) S.visits.forEach(v => map[v.id] = v);
+  return Object.values(map);
+}
+function renderOffice(){
+  const days = [...new Set(officeVisits(true).map(v => C.dayKey(v.startedAt)))].sort().reverse();
+  const day = view.day || days[0] || todayKey();
+  $('#app').innerHTML = `<header class="bar noprint"><button class="hbtn" id="back">‹</button><h1>Daily office report<small>Liberty HVAC</small></h1><button class="hbtn close" id="pdf">Print / PDF</button></header>
+  <main>
+    <div class="card noprint"><div class="row" style="flex-wrap:wrap"><label class="muted">Date</label><input class="t" type="date" id="day" value="${esc(day)}" style="width:auto">
+      <button class="copy" id="imp">Add technician files</button><input type="file" id="files" accept=".json,application/json" multiple hidden>
+      <button class="linkbtn" id="clr">Clear imported</button></div>
+      <p class="muted" style="margin:6px 0 0">${OFF.visits.length} imported visit(s)${S.visits.length ? ` + ${S.visits.length} on this device` : ''}. Use “Print / PDF” and choose “Save as PDF”.</p></div>
+    <div id="report"></div>
+  </main>`;
+  $('#back').onclick = () => { location.hash = ''; go('home'); };
+  $('#day').onchange = () => go('office', { day: $('#day').value });
+  $('#pdf').onclick = () => window.print();
+  $('#imp').onclick = () => $('#files').click();
+  $('#clr').onclick = () => { OFF = { visits: [] }; saveOff(); toast('Imported files cleared'); go('office', { day }); };
+  $('#files').onchange = async e => {
+    let n = 0, bad = 0;
+    for (const f of e.target.files) {
+      try { const d = JSON.parse(await f.text()); if (d.app !== 'liberty-hvac-notes') throw 0;
+        for (const v of d.visits) { const i = OFF.visits.findIndex(x => x.id === v.id); if (i >= 0) OFF.visits[i] = v; else OFF.visits.push(v); n++; }
+        for (const id in (d.photos || {})) await putPhoto(id, d.photos[id]);
+      } catch(_){ bad++; }
+    }
+    saveOff(); toast(`${n} visit(s) loaded${bad ? `, ${bad} file(s) not recognised` : ''}`);
+    const ds = [...new Set(OFF.visits.map(v => C.dayKey(v.startedAt)))].sort().reverse();
+    go('office', { day: ds[0] || day });
+  };
+  renderReport($('#report'), officeVisits(true), day);
+}
+async function renderReport(el, visits, day){
+  const rep = C.dailyReport(visits, day);
+  const li = arr => arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<span class="nr">Not recorded</span>`;
+  const col = (title, secs) => `<div class="col"><h4>${title}</h4>${secs.map(s => `<h5>${esc(s.h)}</h5>${li(s.lines)}`).join('')}</div>`;
+  const s = rep.summary; let lastTech = null;
+  const attRows = rep.cats.map(c => rep.attention[c].length ? `<tr><th style="width:24%">${esc(c)} (${rep.attention[c].length})</th><td>${rep.attention[c].map(x => `<b>#${esc(x.job || '—')}</b> ${esc(x.customer || '')} <span style="color:#666">(${esc(x.tech)}${x.visitNumber > 1 ? ', visit ' + x.visitNumber : ''})</span> – ${esc(x.text)}`).join('<br>')}</td></tr>` : '').join('');
+  el.innerHTML = `<div class="rep">
+    <div class="hdr"><div><h1>Liberty HVAC – Daily Service Report</h1><div>${esc(C.fmtDate(new Date(day + 'T12:00:00').getTime()))} · Technicians: ${esc(s.techs.join(', ') || '—')}</div></div><div style="text-align:right;font-size:11px;color:#555">Generated ${esc(C.fmtDate(now()))} ${esc(C.fmtTime(now()))}<br>For office review – not a customer invoice</div></div>
+    <h2>Daily summary</h2>
+    <div class="kpis"><div class="kpi"><b>${s.total}</b>Service visits</div><div class="kpi"><b>${s.completed}</b>Completed records</div><div class="kpi ${s.incomplete ? 'bad' : ''}"><b>${s.incomplete}</b>Incomplete records</div><div class="kpi ${s.returns ? 'bad' : ''}"><b>${s.returns}</b>Return visits required</div><div class="kpi ${s.exceptions ? 'bad' : ''}"><b>${s.exceptions}</b>Visits with billing exceptions</div></div>
+    <h2>Items requiring office attention</h2>
+    ${attRows ? `<table>${attRows}</table>` : '<p>Nothing flagged.</p>'}
+    <h2 class="pb">Detailed service records</h2>
+    ${rep.records.length ? rep.records.map(r => {
+      const v = r.visit; const head = v.tech !== lastTech ? `<div class="tech">${esc(v.tech)}</div>` : ''; lastTech = v.tech;
+      const st = r.incomplete ? '<span class="st i">INCOMPLETE</span>' : r.returnNeeded ? '<span class="st r">CLOSED – RETURN VISIT REQUIRED</span>' : '<span class="st c">COMPLETED</span>';
+      const imgs = v.entries.filter(e => e.type === 'photo' && !e.deleted);
+      return `${head}<div class="rec"><div class="rh"><div><b>Job #${esc(v.jobNumber || '—')} – ${esc(v.customer || 'Customer not entered')}</b><br>${esc(v.address || 'Address not entered')}${v.description ? ' · ' + esc(v.description) : ''}</div><div style="text-align:right">Visit ${v.visitNumber} · ${esc(C.fmtTime(v.startedAt))}<br>${st}</div></div>
+        <div class="cols">${col('Customer notes', r.customer)}${col('Internal notes', r.internal)}${col('Billing notes', r.billing)}</div>
+        ${imgs.length ? `<div class="next thumbs"><b>Attachments:</b> ${imgs.map(e => `<img data-ph="${e.id}" alt="${esc(e.kind)}">`).join('')}</div>` : ''}
+        <div class="next"><b>Required next action:</b> ${esc(r.nextAction.join('; '))}</div></div>`;
+    }).join('') : '<p>No service visits recorded for this date. Load technician files above.</p>'}
+    <div class="foot">Notes are organised automatically from technicians' own words. Items marked “Unknown – Office Review Required”, “Not recorded” or “CONFLICT” were not provided and were not estimated. No totals, customer charges or markups are calculated in this report; travel is listed separately from work time.</div>
+  </div>`;
+  for (const im of el.querySelectorAll('[data-ph]')) { const d = await getPhoto(im.dataset.ph); if (d) im.src = d; else im.remove(); }
+}
+
+/* ---------- boot ---------- */
+window.addEventListener('hashchange', () => { if (location.hash === '#office') go('office'); else if (view.name === 'office') go('home'); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__NO_SW) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+window.__LHVAC = { get state(){ return S; }, render, go, putPhoto, renderReport };
+render();
+})();
+</script>
+</body>
+</html>
