@@ -1199,16 +1199,51 @@ async function exportVisits(list, label){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast(`File saved – email it to ${OFFICE_EMAIL}`, 4000);
 }
+/* ---------- send by email: readable notes + an import code the office pastes in ---------- */
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const bin = atob(str); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+async function gz(bytes, mode){ const st = new Blob([bytes]).stream().pipeThrough(mode === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function encodeVisits(list){
+  const raw = new TextEncoder().encode(JSON.stringify({ app: 'liberty-hvac-notes', version: 1, tech: S.tech, exportedAt: now(), visits: list }));
+  let code;
+  try { code = 'LHVAC1:' + b64u(await gz(raw, 'c')); } catch(e){ code = 'LHVAC0:' + b64u(raw); }
+  return code.match(/.{1,70}/g).join('\n');
+}
+async function decodeCodes(text){
+  const out = []; const re = /\[\[LHVAC-START\]\]([\s\S]*?)\[\[LHVAC-END\]\]/g; let m;
+  while ((m = re.exec(text))) {
+    const c = m[1].replace(/[^A-Za-z0-9_:\-]/g, ''); const k = c.slice(0, 7); const bytes = unb64u(c.slice(7));
+    const raw = k === 'LHVAC1:' ? await gz(bytes, 'd') : bytes;
+    out.push(JSON.parse(new TextDecoder().decode(raw)));
+  }
+  return out;
+}
+async function buildEmail(list){
+  const tk = todayKey();
+  const notes = list.map(v => C.buildNotes(v).text).join('\n\n==============================\n\n');
+  const code = await encodeVisits(list);
+  const subject = `Service notes – ${S.tech} – ${C.fmtDate(now())} (${list.length} visit${list.length > 1 ? 's' : ''})`;
+  const body = `${notes}\n\n------------------------------\nOFFICE IMPORT CODE – paste this whole email into the Office report (do not edit):\n[[LHVAC-START]]\n${code}\n[[LHVAC-END]]\n`;
+  return { subject, body, notes, url: `mailto:${OFFICE_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` };
+}
 function sendToOffice(){
   const tk = todayKey(); const list = S.visits.filter(v => C.dayKey(v.startedAt) === tk || (v.status !== 'closed'));
   if (!list.length) return toast('No visits today');
   const open = list.filter(v => v.status !== 'closed').length;
-  if (!open) return exportVisits(list, tk);
   const sh = document.createElement('div'); sh.className = 'sheet';
-  sh.innerHTML = `<div class="in"><b>${open} visit(s) not closed yet</b><p class="muted">They will be sent marked INCOMPLETE so the office knows what's missing.</p><button class="big" id="ys">Send anyway</button><div style="height:8px"></div><button class="big alt" id="no">Cancel</button></div>`;
+  sh.innerHTML = `<div class="in"><b style="font-size:19px">Send today's notes</b>
+    ${open ? `<div class="note">${open} visit(s) not closed yet – they will be sent marked INCOMPLETE.</div>` : ''}
+    <p class="muted">${list.length} visit(s) to <b>${esc(OFFICE_EMAIL)}</b></p>
+    <button class="big" id="em">✉︎ Email to office</button>
+    <p class="muted">Opens your email with everything filled in – just tap Send.</p>
+    <button class="big alt" id="cp">Copy notes (paste into any email or text)</button><div style="height:8px"></div>
+    <button class="big alt" id="fl">Send as file with photos</button><div style="height:8px"></div>
+    <button class="linkbtn" id="no">Cancel</button></div>`;
   document.body.appendChild(sh);
-  sh.querySelector('#ys').onclick = () => { sh.remove(); exportVisits(list, tk); };
   sh.querySelector('#no').onclick = () => sh.remove();
+  sh.querySelector('#em').onclick = async () => { const m = await buildEmail(list); sh.remove(); if (window.__mailHook) window.__mailHook(m); else location.href = m.url; };
+  sh.querySelector('#cp').onclick = async () => { const m = await buildEmail(list); await copyText(`To: ${OFFICE_EMAIL}\nSubject: ${m.subject}\n\n${m.body}`); sh.remove(); };
+  sh.querySelector('#fl').onclick = () => { sh.remove(); exportVisits(list, tk); };
 }
 
 /* ---------- office report ---------- */
@@ -1225,7 +1260,7 @@ function renderOffice(){
   $('#app').innerHTML = `<header class="bar noprint"><button class="hbtn" id="back">‹</button><h1>Daily office report<small>Liberty HVAC</small></h1><button class="hbtn close" id="pdf">Print / PDF</button></header>
   <main>
     <div class="card noprint"><div class="row" style="flex-wrap:wrap"><label class="muted">Date</label><input class="t" type="date" id="day" value="${esc(day)}" style="width:auto">
-      <button class="copy" id="imp">Add technician files</button><input type="file" id="files" accept=".json,application/json" multiple hidden>
+      <button class="copy" id="pst">Paste emailed notes</button> <button class="copy" id="imp">Add technician files</button><input type="file" id="files" accept=".json,application/json" multiple hidden>
       <button class="linkbtn" id="clr">Clear imported</button></div>
       <p class="muted" style="margin:6px 0 0">${OFF.visits.length} imported visit(s)${S.visits.length ? ` + ${S.visits.length} on this device` : ''}. Use “Print / PDF” and choose “Save as PDF”.</p></div>
     <div id="report"></div>
@@ -1234,6 +1269,20 @@ function renderOffice(){
   $('#day').onchange = () => go('office', { day: $('#day').value });
   $('#pdf').onclick = () => window.print();
   $('#imp').onclick = () => $('#files').click();
+  $('#pst').onclick = () => {
+    const sh = document.createElement('div'); sh.className = 'sheet';
+    sh.innerHTML = `<div class="in"><b>Paste emailed notes</b><p class="muted">Open the technician's email, select all (Ctrl+A / Cmd+A), copy, and paste here. You can paste several emails at once.</p><textarea class="t" id="pt" rows="8"></textarea><div style="height:10px"></div><button class="big" id="pg">Add to report</button><div style="height:8px"></div><button class="big alt" id="pc">Cancel</button></div>`;
+    document.body.appendChild(sh);
+    sh.querySelector('#pc').onclick = () => sh.remove();
+    sh.querySelector('#pg').onclick = async () => {
+      let found = [];
+      try { found = await decodeCodes(sh.querySelector('#pt').value); } catch(e){ return toast('That import code looks damaged – ask the technician to resend, or use the file'); }
+      if (!found.length) return toast('No import code found – paste the whole email including the OFFICE IMPORT CODE');
+      let n = 0; for (const d of found) for (const v of d.visits) { const i = OFF.visits.findIndex(x => x.id === v.id); if (i >= 0) OFF.visits[i] = v; else OFF.visits.push(v); n++; }
+      saveOff(); sh.remove(); toast(`${n} visit(s) loaded`);
+      const ds = [...new Set(OFF.visits.map(v => C.dayKey(v.startedAt)))].sort().reverse(); go('office', { day: ds[0] || day });
+    };
+  };
   $('#clr').onclick = () => { OFF = { visits: [] }; saveOff(); toast('Imported files cleared'); go('office', { day }); };
   $('#files').onchange = async e => {
     let n = 0, bad = 0;
@@ -1279,7 +1328,7 @@ async function renderReport(el, visits, day){
 /* ---------- boot ---------- */
 window.addEventListener('hashchange', () => { if (location.hash === '#office') go('office'); else if (view.name === 'office') go('home'); });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__NO_SW) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
-window.__LHVAC = { get state(){ return S; }, render, go, putPhoto, renderReport };
+window.__LHVAC = { get state(){ return S; }, render, go, putPhoto, renderReport, buildEmail, decodeCodes };
 render();
 })();
 </script>
